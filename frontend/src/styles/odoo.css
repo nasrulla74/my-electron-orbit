@@ -1,0 +1,498 @@
+.odoo-panel {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid #46314f;
+  border-radius: 10px;
+  background: #1d1624;
+}
+
+.odoo-heading,
+.odoo-result-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.odoo-heading {
+  margin-bottom: 24px;
+}
+
+.odoo-heading h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  color: #e4cdef;
+}
+
+.odoo-heading p,
+.odoo-result-heading p,
+.odoo-muted {
+  color: #ab90bc;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.odoo-heading p {
+  margin: 8px 0 0;
+}
+
+.odoo-discover {
+  width: auto;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.odoo-table-wrap {
+  overflow-x: auto;
+}
+
+.odoo-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.odoo-table th {
+  color: #a98bbd;
+  font-weight: 500;
+  padding: 12px;
+  border-bottom: 1px solid #50355e;
+}
+
+.odoo-table td {
+  padding: 16px 12px;
+  color: #d7bee7;
+  border-bottom: 1px solid #392640;
+}
+
+.odoo-table td strong {
+  font-weight: 500;
+}
+
+.odoo-table small {
+  display: block;
+  margin-top: 7px;
+  color: #987ba9;
+  font-size: 11px;
+}
+
+.odoo-results {
+  margin-top: 28px;
+}
+
+.odoo-results > h4 {
+  font-size: 15px;
+  font-weight: 500;
+  color: #ceb1df;
+}
+
+.odoo-discovery-card {
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid #50375e;
+  border-radius: 9px;
+  background: #241a2c;
+}
+
+.odoo-result-heading strong {
+  color: #dfc5ef;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.odoo-result-heading p {
+  margin: 7px 0 0;
+}
+
+.odoo-details {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 12px 20px;
+  margin-top: 24px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.odoo-details dt {
+  color: #a98bbd;
+}
+
+.odoo-details dd {
+  margin: 0;
+  color: #d9c1e9;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.odoo-warning {
+  padding: 11px 13px;
+  border: 1px solid #705936;
+  border-radius: 6px;
+  background: #33281d;
+  color: #ddc18e;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.odoo-instance-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #d3a6f3;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.odoo-instance-link:hover {
+  color: #ecd2ff;
+  text-decoration: underline;
+}
+
+.odoo-operation-buttons {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.odoo-operation-buttons .secondary {
+  width: auto;
+  padding: 10px 13px;
+  justify-content: center;
+}
+
+.odoo-tabs {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+  border-bottom: 1px solid #493153;
+}
+
+.odoo-tabs button {
+  padding: 12px 15px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #a98cbb;
+  font-size: 14px;
+}
+
+.odoo-tabs button.selected {
+  color: #e1bef8;
+  border-bottom-color: #bb91de;
+}
+
+.odoo-log-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.odoo-log-heading h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.odoo-log-heading span {
+  color: #a58ab7;
+  font-size: 11px;
+}
+
+.odoo-logs {
+  min-height: 280px;
+  max-height: 500px;
+  overflow: auto;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #42304e;
+  border-radius: 7px;
+  background: #120e17;
+  color: #d6c2e5;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.odoo-setup-results {
+  margin: 20px 0;
+}
+
+.odoo-setup-results > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  color: #b9dcc2;
+  font-size: 13px;
+}
+
+.runtime-version-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.runtime-version-row label {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+}
+
+.runtime-version-row select {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  padding: 12px;
+  border: 1px solid #604475;
+  border-radius: 7px;
+  background: #151019;
+  color: #e5cfef;
+  font-size: 14px;
+}
+
+.runtime-version-row > button {
+  width: auto;
+  justify-content: center;
+}
+
+.runtime-image {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  margin-top: 20px;
+  border: 1px solid #41664f;
+  border-radius: 9px;
+  background: #1c2a21;
+}
+
+.runtime-image strong {
+  color: #c5e3c8;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.runtime-image span,
+.runtime-image small {
+  color: #a1bea5;
+  font-size: 12px;
+}
+
+.runtime-image code {
+  padding: 12px;
+  border-radius: 6px;
+  background: #111b15;
+  color: #bad3bc;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.runtime-history {
+  margin-top: 25px;
+}
+
+.runtime-history h4 {
+  color: #c6a9d9;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.runtime-history > div {
+  padding: 13px 0;
+  border-top: 1px solid #3e2c49;
+}
+
+.runtime-history strong,
+.runtime-history span,
+.runtime-history small {
+  display: inline-block;
+  margin-right: 14px;
+  font-size: 12px;
+}
+
+.runtime-history strong {
+  font-weight: 500;
+  color: #d9c1e9;
+}
+
+.runtime-history span,
+.runtime-history small,
+.runtime-history p {
+  color: #a78bb8;
+  font-size: 12px;
+}
+
+.runtime-history p {
+  overflow-wrap: anywhere;
+}
+
+.odoo-access-panel {
+  margin-bottom: 22px;
+}
+
+.odoo-access-panel .odoo-heading {
+  margin-bottom: 16px;
+}
+
+.odoo-access-panel .odoo-heading p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.odoo-access-panel .primary {
+  width: auto;
+  justify-content: center;
+}
+
+.odoo-access-panel input {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+}
+
+.settings-config {
+  display: block;
+  width: 100%;
+  min-height: 420px;
+  margin-bottom: 18px;
+  padding: 18px;
+  resize: vertical;
+  border: 1px solid #604475;
+  border-radius: 8px;
+  outline: none;
+  background: #120e17;
+  color: #e0cbed;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.8;
+  tab-size: 4;
+}
+
+.settings-config:focus {
+  border-color: #c095e2;
+}
+
+.settings-private {
+  margin: 20px 0;
+  padding: 15px;
+  border: 1px solid #493153;
+  border-radius: 8px;
+}
+
+.settings-private summary {
+  color: #c9a8df;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.settings-private label {
+  margin-top: 18px;
+}
+
+.settings-commit {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #b4cda8;
+  font-size: 12px;
+  user-select: text;
+}
+
+.backup-card {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid #50375e;
+  border-radius: 9px;
+  background: #241a2c;
+}
+
+.backup-card input {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+}
+
+.backup-state {
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #392b45;
+  color: #c7acd9;
+  font-size: 11px;
+}
+
+.backup-state.completed {
+  background: #24402e;
+  color: #b6ddbf;
+}
+
+.backup-state.failed {
+  background: #532b39;
+  color: #f1b6c7;
+}
+
+.backup-state.running,
+.backup-state.queued {
+  background: #493b25;
+  color: #e3c58d;
+}
+.backup-mode {
+  flex: 2;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #604475;
+  border-radius: 7px;
+  background: #151019;
+  color: #e5cfef;
+  font-size: 13px;
+}
+.backup-download {
+  margin: 20px 0;
+}
+
+.backup-download > .secondary {
+  width: auto;
+  justify-content: center;
+  gap: 9px;
+}
+
+.backup-download-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 14px;
+  color: #ac92bd;
+  font-size: 12px;
+}
+
+.backup-download-progress progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #bc9ae5;
+}
+
+.backup-download .error,
+.backup-download .srv-notice {
+  margin-top: 14px;
+}
+
+.backup-download-success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.backup-download code {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-size: 12px;
+}

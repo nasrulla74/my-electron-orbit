@@ -1,0 +1,7 @@
+.family-tag-field { display:grid; align-content:start; gap:6px; min-width:0; }
+.family-tag-list { display:flex; flex-wrap:wrap; gap:5px; }
+.family-tag { display:inline-flex; align-items:center; gap:5px; max-width:100%; overflow-wrap:anywhere; padding:3px 6px; border:1px solid #806390; border-radius:12px; background:#49345e; font-size:11px; }
+.family-workspace .family-tag button { background:transparent; border:0; padding:0 3px; font-size:15px; line-height:1; }
+.family-workspace .family-tag-add { justify-self:start; padding:3px 7px; font-size:11px; }
+.family-tag-field small[role=alert] { color:#ffb6bf; opacity:1; }
+.family-editor .family-grid { align-items:start; }

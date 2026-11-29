@@ -1,0 +1,112 @@
+.orbit-chat {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
+}
+
+.orbit-chat button,
+.orbit-chat select,
+.orbit-chat textarea {
+  color: #eee8f7;
+  background: #231c2c;
+  border: 1px solid #554363;
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.orbit-chat button {
+  cursor: pointer;
+}
+
+.orbit-chat button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.chat-history button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.chat-history button.selected {
+  background: #48325d;
+}
+
+.chat-conversation {
+  min-width: 0;
+}
+
+.chat-conversation h2 {
+  margin-top: 0;
+}
+
+.chat-conversation label {
+  display: block;
+  margin: 12px 0 8px;
+}
+
+.chat-conversation select,
+.chat-conversation textarea {
+  width: 100%;
+}
+
+.chat-messages {
+  height: 48vh;
+  min-height: 260px;
+  overflow: auto;
+  margin: 18px 0;
+  padding-right: 8px;
+}
+
+.chat-message {
+  padding: 16px;
+  margin: 12px 0;
+  border-radius: 8px;
+  background: #1d1923;
+}
+
+.chat-message.user {
+  background: #2d2239;
+}
+
+.chat-message div {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 9px;
+  line-height: 1.6;
+}
+
+.chat-message small {
+  display: block;
+  margin-top: 10px;
+  color: #deb87f;
+}
+
+.chat-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.chat-error {
+  padding: 12px;
+  background: #49252d;
+  color: #ffd2d6;
+}
+
+.chat-note,
+.chat-history p {
+  font-size: 12px;
+  color: #b5a8c4;
+  line-height: 1.6;
+}
+
+@media (max-width: 1100px) {
+  .orbit-chat {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 16px;
+  }
+}

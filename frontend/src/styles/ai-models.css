@@ -1,0 +1,67 @@
+.ai-settings {
+  max-width: 780px;
+  padding: 28px;
+  border: 1px solid #393040;
+  border-radius: 12px;
+  background: #1b1821;
+}
+
+.ai-settings h2 {
+  margin-top: 0;
+}
+
+.ai-settings p {
+  line-height: 1.6;
+  color: #bbb2c8;
+}
+
+.ai-settings label {
+  display: block;
+  margin: 22px 0 8px;
+  font-weight: 600;
+}
+
+.ai-settings input,
+.ai-settings select {
+  width: 100%;
+  padding: 11px;
+  color: #eee8f7;
+  background: #15121a;
+  border: 1px solid #51435f;
+  border-radius: 6px;
+}
+
+.ai-settings .ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.ai-settings button {
+  padding: 10px 15px;
+  color: #eee8f7;
+  background: #382948;
+  border: 1px solid #72528b;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ai-settings button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ai-settings .ai-error {
+  padding: 12px;
+  color: #ffd2d6;
+  background: #49252d;
+  border-radius: 6px;
+}
+
+.ai-settings .ai-notice {
+  padding: 12px;
+  color: #c4f0d4;
+  background: #203c2c;
+  border-radius: 6px;
+}

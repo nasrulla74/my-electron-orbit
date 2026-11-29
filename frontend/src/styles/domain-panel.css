@@ -1,0 +1,52 @@
+.orb-domain {
+  max-width: 800px;
+  font-size: 12px;
+}
+
+.srv-panel.orb-domain h3 {
+  font-size: 15px;
+}
+
+.srv-panel.orb-domain label,
+.srv-panel.orb-domain p {
+  font-size: 12px;
+}
+
+.orb-domain input {
+  font-size: 12px;
+  padding: 9px;
+}
+
+.orb-domain .orb-domain-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.6;
+}
+
+.orb-domain-agree input {
+  width: auto;
+  margin: 4px 0 0;
+  flex: none;
+}
+
+.orb-domain .odoo-details {
+  font-size: 11px;
+}
+
+.orb-domain .odoo-details dd {
+  overflow-wrap: anywhere;
+}
+
+.orb-domain .srv-notice,
+.orb-domain .odoo-warning {
+  padding: 12px;
+  margin: 12px 0;
+}
+
+.orb-domain-job {
+  padding: 12px;
+  border: 1px solid #44374f;
+  border-radius: 6px;
+  margin: 16px 0;
+}

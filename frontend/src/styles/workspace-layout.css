@@ -1,0 +1,341 @@
+.app {
+  height: 100dvh;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  overflow: hidden;
+  font-size: 13px;
+}
+
+/* Sidebar */
+
+.app > .sidebar {
+  position: static;
+  inset: auto;
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  padding: 16px 10px 0;
+}
+
+.app > .sidebar > nav {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.app .brand {
+  padding: 0 6px;
+}
+
+.app .brand strong {
+  font-size: 25px;
+}
+
+.app .brand > svg {
+  width: 25px;
+  height: 25px;
+}
+
+.app .workspace {
+  margin: 18px 0;
+  padding: 10px;
+}
+
+.app .nav-label {
+  margin-bottom: 8px;
+}
+
+.app .nav-item {
+  padding: 9px 10px;
+  margin-bottom: 2px;
+  gap: 9px;
+}
+
+.app .sidebar-bottom {
+  margin-top: 0;
+  padding-top: 12px;
+  flex-shrink: 0;
+}
+
+.app .local-status {
+  padding-bottom: 12px;
+}
+
+.app .profile {
+  gap: 4px;
+  padding: 12px 0;
+}
+
+.profile-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-open:hover,
+.profile-open[aria-current='page'] {
+  background: #30263f;
+}
+
+.profile-open > svg {
+  flex-shrink: 0;
+  color: #b9a3cc;
+}
+
+.profile-open .avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 10px;
+}
+
+/* Header, full-width content, and footer */
+
+.app > main {
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr) 30px;
+  overflow: hidden;
+}
+
+.app > main > header {
+  height: 44px;
+  padding: 0 16px;
+}
+
+.app > main > .content {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+}
+
+.app > main > footer {
+  height: 30px;
+  margin: 0;
+  padding: 0 16px;
+  align-items: center;
+}
+
+/* Compact chat */
+
+.app .orbit-chat {
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.app .chat-history {
+  min-height: 0;
+  overflow: auto;
+  padding-right: 4px;
+}
+
+.app .chat-history h3 {
+  font-size: 12px;
+  margin: 14px 0 10px;
+}
+
+.app .chat-history button {
+  padding: 8px;
+  font-size: 12px;
+}
+
+.app .chat-conversation {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.app .chat-conversation h2 {
+  font-size: 18px;
+  margin: 0 0 6px;
+}
+
+.app .chat-conversation > p {
+  margin: 4px 0;
+  font-size: 12px;
+}
+
+.app .chat-conversation > form {
+  flex-shrink: 0;
+}
+
+.app .chat-conversation label {
+  margin: 4px 0 6px;
+  font-size: 12px;
+}
+
+.app .chat-conversation select,
+.app .chat-conversation textarea {
+  padding: 8px;
+  font: inherit;
+}
+
+.app .chat-conversation textarea {
+  min-height: 68px;
+  max-height: 160px;
+  resize: vertical;
+}
+
+.app .chat-messages {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  margin: 10px 0;
+}
+
+.app .chat-message {
+  padding: 12px;
+  margin: 8px 0;
+}
+
+.app .chat-message div {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.app .chat-actions {
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.app .chat-actions button {
+  padding: 7px 12px;
+  font: inherit;
+}
+
+.app .chat-conversation > .chat-note {
+  font-size: 11px;
+  line-height: 1.4;
+  margin-top: 8px;
+}
+
+/* Profile settings */
+
+.profile-settings {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+}
+
+.profile-settings h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+.profile-settings-nav nav {
+  display: grid;
+  gap: 5px;
+}
+
+.profile-settings-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #b7aac6;
+  text-align: left;
+  font: inherit;
+}
+
+.profile-settings-nav button[aria-pressed='true'] {
+  background: #30263f;
+  border-color: #554363;
+  color: #e5d7f7;
+}
+
+.profile-settings-body {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #393040;
+  border-radius: 8px;
+  background: #1b1821;
+}
+
+.profile-settings .ai-settings {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.profile-settings .ai-settings p {
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.profile-settings .ai-settings label {
+  margin: 12px 0 6px;
+}
+
+.profile-settings .ai-settings input,
+.profile-settings .ai-settings select {
+  padding: 8px;
+  font: inherit;
+}
+
+.profile-settings .ai-settings button {
+  padding: 8px 11px;
+  font: inherit;
+}
+
+.profile-settings .ai-actions {
+  margin-top: 10px;
+  gap: 8px;
+}
+
+.profile-account dl {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 16px;
+  margin: 18px 0 0;
+}
+
+.profile-account dt {
+  color: #a99ab9;
+}
+
+.profile-account dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .app {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .app .orbit-chat {
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .profile-settings {
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 12px;
+  }
+}

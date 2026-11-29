@@ -1,0 +1,47 @@
+﻿
+# Dependencies, builds and caches
+node_modules/
+dist/
+release/
+out/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+
+# Local records and credentials
+*.sqlite*
+*.db
+*.db-*
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+userData/
+user-data/
+family-documents/
+invoice-images/
+library-files/
+python-workspace/
+python-settings.json
+
+# Archives and backups
+/archive/
+/_restructure-backups/
+/last-working*
+/backups/
+/downloads/
+*.sql
+*.dump
+*.backup
+*.bak
+*.zip
+*.tar.gz
+*.7z
+
+# OS metadata
+.DS_Store
+Thumbs.db

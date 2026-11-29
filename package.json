@@ -1,0 +1,26 @@
+{
+  "name": "my-electron-orbit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local desktop workspace",
+  "main": "backend/electron/main.cjs",
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron . --dev\"",
+    "build": "vite build",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "lucide-react": "^1.74.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ssh2": "^1.17.0",
+    "tar-stream": "^3.2.2",
+    "yazl": "^3.3.1"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5",
+    "electron": "^40.10.6",
+    "vite": "^6.4.6",
+    "wait-on": "^8.0.5"
+  }
+}

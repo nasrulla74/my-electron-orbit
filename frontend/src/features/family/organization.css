@@ -1,0 +1,20 @@
+.family-organization,.family-org-editor,.family-org-dashboard { display:grid; gap:14px; min-width:0; }
+.family-org-columns { display:grid; grid-template-columns:minmax(230px,1fr) minmax(320px,2fr); gap:20px; align-items:start; }
+.family-org-columns > aside,.family-org-columns > section { display:grid; gap:10px; max-height:70vh; overflow:auto; align-content:start; }
+.family-org-card { display:grid; gap:7px; padding:12px; border:1px solid #554363; border-radius:6px; min-width:0; overflow-wrap:anywhere; }
+.family-org-card > button { justify-self:start; }
+.family-org-move { border-top:1px solid #554363; padding-top:14px; }
+.family-event-people { display:grid; gap:6px; max-height:180px; overflow:auto; }
+.family-coordinate-map { display:grid; gap:10px; }
+.family-world-map { display:block; width:100%; height:55vh; min-height:260px; max-height:520px; border:1px solid #554363; border-radius:7px; background:#14242b; touch-action:none; cursor:grab; }
+.family-world-map line { stroke:#38515d; stroke-width:.6; }
+.family-world-map .family-map-land { fill:#354b47; stroke:#67897a; stroke-width:.8; }
+.family-world-map text { fill:#bccbd0; font-size:9px; }
+.family-world-map [data-marker] { cursor:pointer; }
+.family-world-map circle { fill:#e5bbff; stroke:#372245; stroke-width:1; }
+.family-world-map circle.selected { fill:#ffd15c; }
+.family-location-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; }
+.family-location-list button { text-align:left; }
+@media(max-width:850px) { .family-org-columns { grid-template-columns:1fr; } .family-org-columns > aside,.family-org-columns > section { max-height:35vh; } }
+
+.family-org-columns:has(> .family-timeline):not(:has(> form)) { grid-template-columns:1fr; }

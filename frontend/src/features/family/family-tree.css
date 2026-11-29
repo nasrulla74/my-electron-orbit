@@ -1,0 +1,21 @@
+.family-tree-area { display:grid; gap:10px; min-width:0; }
+.family-tree-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+.family-tree-controls label { min-width:100px; }
+.family-tree-viewport { position:relative; overflow:hidden; min-height:420px; height:65vh; border:1px solid #554363; border-radius:7px; touch-action:none; cursor:grab; background:radial-gradient(#554363 1px,transparent 1px); background-size:20px 20px; }
+.family-tree-viewport:active { cursor:grabbing; }
+.family-tree-board { position:absolute; transform-origin:0 0; }
+.family-tree-board > svg { position:absolute; inset:0; pointer-events:none; }
+.family-tree-node { position:absolute; width:210px; height:124px; padding:9px; box-sizing:border-box; border:1px solid #806390; border-radius:8px; background:#221b2b; overflow:hidden; cursor:default; }
+.family-tree-node.family-tree-focus { border:2px solid #d0aef1; background:#49345e; }
+.family-tree-node > div:first-child { display:flex; align-items:center; gap:6px; }
+.family-tree-node img { width:28px; height:28px; object-fit:cover; border-radius:50%; }
+.family-tree-node .family-tree-name { padding:0; border:0; background:transparent; text-align:left; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.family-tree-node small { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; margin:4px 0; }
+.family-tree-node-actions { display:flex; gap:6px; }
+.family-tree-node-actions button { padding:3px 6px; font-size:11px; }
+.family-kinships { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; padding-top:10px; }
+.family-kinships button { text-align:left; }
+.family-relationships { display:grid; grid-template-columns:minmax(240px,1fr) minmax(280px,1fr); gap:20px; align-items:start; }
+.family-relationships > section { display:grid; gap:12px; }
+.family-link-row { display:grid; gap:5px; padding:10px; border:1px solid #554363; border-radius:6px; }
+@media(max-width:850px) { .family-relationships { grid-template-columns:1fr; } }

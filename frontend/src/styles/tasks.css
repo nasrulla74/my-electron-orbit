@@ -1,0 +1,165 @@
+.orbit-tasks {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+.orbit-tasks button,
+.orbit-tasks input,
+.orbit-tasks select,
+.orbit-tasks textarea {
+  font: inherit;
+  color: inherit;
+  background: #221b2b;
+  border: 1px solid #554363;
+  border-radius: 5px;
+  padding: 7px 9px;
+}
+
+.orbit-tasks button {
+  cursor: pointer;
+}
+.orbit-tasks button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.orbit-tasks h3 {
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.tasks-list,
+.tasks-main {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tasks-list > button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  margin-bottom: 7px;
+}
+
+.tasks-list small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  color: #b8acc8;
+}
+
+.orbit-tasks .selected {
+  background: #49345e;
+}
+
+.tasks-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tasks-toolbar > strong {
+  flex: 1;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.tasks-note {
+  color: #b8acc8;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tasks-form {
+  display: grid;
+  gap: 12px;
+}
+.tasks-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.tasks-form input,
+.tasks-form select,
+.tasks-form textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.tasks-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.tasks-form .tasks-check {
+  display: flex;
+  align-items: center;
+}
+.tasks-check input {
+  width: auto;
+}
+.tasks-form > button {
+  justify-self: start;
+}
+
+.tasks-error {
+  padding: 9px;
+  background: #482631;
+  color: #ffd5dc;
+  margin: 8px 0;
+}
+
+.tasks-results {
+  display: grid;
+  gap: 12px;
+}
+
+.tasks-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.tasks-history h3 {
+  width: 100%;
+}
+.tasks-history button {
+  text-align: left;
+  font-size: 11px;
+}
+
+.tasks-output {
+  border: 1px solid #3e334a;
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.tasks-output pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  line-height: 1.6;
+}
+
+@media (max-width: 1100px) {
+  .orbit-tasks {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+/* Orbit Odoo expiry start */
+.expiry-settings { display:grid; gap:12px; }
+.expiry-settings fieldset { border:0; padding:0; margin:0; min-width:0; display:grid; gap:12px; }
+.expiry-settings summary { cursor:pointer; padding:6px 0; }
+.expiry-dates { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+.expiry-preview pre { white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid #554363; padding:12px; font:inherit; }
+/* Orbit Odoo expiry end */

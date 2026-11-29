@@ -1,0 +1,483 @@
+.orb-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  height: calc(100vh - 350px);
+  min-height: 360px;
+  border: 1px solid #3e334a;
+  border-radius: 8px;
+  background: #19141f;
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.orb-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.orb-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #3e334a;
+}
+
+.orb-search {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+  margin: 0 !important;
+  flex: 1;
+  max-width: 260px;
+  color: #ab9bb7;
+}
+
+.orb-workspace input,
+.orb-workspace select {
+  font-size: 12px;
+  padding: 8px;
+  margin: 0;
+  min-width: 0;
+}
+
+.orb-search input {
+  border: 0;
+  background: transparent;
+  padding: 5px 0;
+}
+
+.orb-workspace select {
+  background: #211a29;
+  border: 1px solid #493b57;
+  color: #d9cbe5;
+  border-radius: 5px;
+}
+
+.orb-toolbar select {
+  width: 110px;
+  padding: 6px;
+}
+
+.orb-spacer {
+  flex: 1;
+}
+
+button.orb-icon,
+.orb-workspace button.orb-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  border: 1px solid #4a3c58;
+  border-radius: 6px;
+  background: #282031;
+  color: #d7c8e6;
+  cursor: pointer;
+  margin: 0;
+}
+
+button.orb-icon:hover:not(:disabled) {
+  background: #3b2e49;
+  color: #fff;
+  border-color: #9a77b4;
+}
+
+button.orb-icon:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+button.orb-icon.orb-primary {
+  background: #b394d4;
+  color: #17111c;
+}
+
+button.orb-icon.orb-danger {
+  color: #ff9eaa;
+}
+
+button.orb-icon:focus-visible,
+.orb-link:focus-visible {
+  outline: 2px solid #c3a4e3;
+  outline-offset: 2px;
+}
+
+.orb-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  color: #a999b7;
+  font-size: 11px;
+}
+
+.orb-caption > span:first-child {
+  border-radius: 5px;
+  background: #302639;
+  padding: 1px 5px;
+}
+
+.orb-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.orb-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.orb-table th {
+  font-size: 10px;
+  color: #a999b7;
+  font-weight: 500;
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid #3e334a;
+}
+
+.orb-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid #302738;
+  vertical-align: middle;
+}
+
+.orb-table tr {
+  cursor: pointer;
+}
+
+.orb-table tbody tr:hover {
+  background: #241c2c;
+}
+
+.orb-table tr.orb-selected {
+  background: #30243c;
+}
+
+.orb-table small {
+  display: block;
+  color: #9f8fad;
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+button.orb-link {
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d7c2ef;
+  font-size: 12px;
+  text-align: left;
+}
+
+.orb-status {
+  display: inline-block;
+  font-size: 10px;
+  padding: 3px 6px;
+  background: #332b3b;
+  color: #c8bcd4;
+  border-radius: 4px;
+}
+
+.orb-status.completed,
+.orb-status.verified {
+  background: #213b2b;
+  color: #a5dfb8;
+}
+
+.orb-status.failed {
+  background: #4b2934;
+  color: #ffb1bb;
+}
+
+.orb-status.running,
+.orb-status.queued,
+.orb-status.uploading {
+  background: #3a304b;
+  color: #d7b8fc;
+}
+
+.orb-status.pruned {
+  background: #393121;
+  color: #e2c388;
+}
+
+.orb-drawer,
+.orb-detail-placeholder {
+  border-left: 1px solid #3e334a;
+  min-width: 0;
+  background: #211a29;
+}
+
+.orb-drawer {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.orb-drawer header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #3e334a;
+}
+
+.orb-drawer h3 {
+  font-size: 13px;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.orb-drawer h4 {
+  font-size: 12px;
+  margin: 18px 0 10px;
+}
+
+.orb-drawer-body {
+  flex: 1;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+}
+
+.orb-drawer label {
+  font-size: 11px;
+  margin: 0 0 12px;
+}
+
+.orb-drawer input,
+.orb-drawer select {
+  margin-top: 6px;
+}
+
+.orb-drawer p {
+  font-size: 11px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.orb-drawer .srv-panel {
+  margin: 0 !important;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.orb-drawer .srv-panel h3 {
+  display: none;
+}
+
+.orb-drawer .srv-form-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.orb-drawer .error,
+.orb-drawer .odoo-warning,
+.orb-drawer .srv-notice {
+  font-size: 11px;
+  padding: 9px;
+  margin: 8px 0;
+}
+
+.orb-field {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0;
+}
+
+.orb-field > span {
+  font-size: 10px;
+  color: #ad9bbd;
+}
+
+.orb-field code {
+  font-size: 11px;
+  color: #ded1e9;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.orb-actions,
+.orb-detail-status {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+
+.orb-detail-status {
+  font-size: 11px;
+  color: #b5a5c3;
+}
+
+.orb-detail-placeholder {
+  display: grid;
+  place-items: center;
+  color: #9c89ad;
+  text-align: center;
+}
+
+.orb-detail-placeholder small {
+  display: block;
+  font-size: 11px;
+  margin-top: 8px;
+  color: #766682;
+}
+
+.orb-empty {
+  padding: 60px 16px;
+  text-align: center;
+  color: #a999b7;
+}
+
+.orb-footnote {
+  font-size: 10px;
+  color: #9f8ead;
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.orb-good {
+  color: #a5dfb8;
+}
+
+.orb-muted {
+  color: #ae9cbd;
+}
+
+.orb-notice {
+  color: #a5dfb8;
+  font-size: 11px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #3e334a;
+}
+
+.orb-drawer .backup-download {
+  display: contents;
+}
+
+.orb-drawer .backup-download > .error,
+.orb-drawer .backup-download > .srv-notice,
+.orb-drawer .backup-download-progress {
+  width: 100%;
+}
+
+.orb-instance .srv-heading h2 {
+  font-size: 20px;
+}
+
+.orb-instance .odoo-tabs {
+  gap: 16px;
+}
+
+.orb-instance .odoo-tabs button {
+  font-size: 12px;
+  padding: 10px 0;
+}
+
+.orb-delete {
+  width: 460px;
+  max-width: calc(100vw - 40px);
+  font-size: 12px;
+}
+
+.orb-delete h2 {
+  font-size: 18px;
+}
+
+.orb-delete li {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+
+.orb-delete input[type=checkbox] {
+  width: auto;
+  margin-right: 8px;
+}
+
+button.orb-mini {
+  width: auto;
+  padding: 5px 9px;
+  font-size: 11px;
+  background: #2b2234;
+  border: 1px solid #4a3c58;
+  color: #d7c8e6;
+  border-radius: 5px;
+}
+
+/* Compact the existing sidebar forms without changing their logic. */
+.orb-drawer button.primary,
+.orb-drawer button.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  flex: none;
+  font-size: 0;
+  border: 1px solid #4a3c58;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.orb-drawer button.primary::before {
+  content: "✓";
+  font-size: 16px;
+}
+
+.orb-drawer .srv-form-actions button.secondary::before {
+  content: "▶";
+  font-size: 13px;
+}
+
+.orb-drawer button.secondary svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media(max-width:1200px) {
+  .orb-workspace {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .orb-toolbar {
+    flex-wrap: wrap;
+  }
+}
+
+@media(max-width:950px) {
+  .orb-workspace {
+    display: block;
+    position: relative;
+  }
+
+  .orb-detail-placeholder {
+    display: none;
+  }
+
+  .orb-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(360px, 100%);
+    z-index: 5;
+    box-shadow: -10px 0 30px #0006;
+  }
+}

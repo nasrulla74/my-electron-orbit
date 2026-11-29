@@ -1,0 +1,268 @@
+.py-toolbar,
+.py-actions,
+.py-file-name {
+  display: flex;
+  align-items: center;
+}
+
+.py-toolbar {
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.py-file-name {
+  gap: 10px;
+  color: #dac7eb;
+  font-size: 15px;
+}
+
+.py-file-name > svg {
+  color: #bd99dc;
+}
+
+.py-language {
+  padding: 4px 7px;
+  border: 1px solid #4b3857;
+  border-radius: 5px;
+  color: #a58bb8;
+  font-size: 10px;
+}
+
+.py-actions {
+  gap: 9px;
+}
+
+.py-tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #ac92bf;
+}
+
+.py-tool-button:hover {
+  background: #34243e;
+  border-color: #51385f;
+}
+
+.py-run-button,
+.py-stop-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 86px;
+  padding: 10px 15px;
+  border: 1px solid #c5a0e9;
+  border-radius: 7px;
+  background: #bc9ae5;
+  color: #25162f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.py-stop-button {
+  background: #663044;
+  border-color: #a65a73;
+  color: #ffdae6;
+}
+
+.py-editor-panel,
+.py-output-panel {
+  overflow: hidden;
+  border: 1px solid #42304e;
+  border-radius: 10px;
+  background: #16121c;
+}
+
+.py-editor {
+  display: block;
+  width: 100%;
+  min-height: 360px;
+  padding: 22px;
+  resize: vertical;
+  border: 0;
+  outline: none;
+  background: #16121c;
+  color: #e4d4f1;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 15px;
+  line-height: 1.8;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+}
+
+.py-editor:focus {
+  box-shadow: inset 0 0 0 1px #76518c;
+}
+
+.py-editor-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid #37263f;
+  background: #1d1624;
+  color: #987dab;
+  font-size: 11px;
+}
+
+.py-output-panel {
+  margin-top: 20px;
+}
+
+.py-output-heading,
+.py-output-heading > div {
+  display: flex;
+  align-items: center;
+}
+
+.py-output-heading {
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid #3a2945;
+  background: #211827;
+}
+
+.py-output-heading > div {
+  gap: 9px;
+  font-size: 13px;
+  color: #d1b9e2;
+}
+
+.py-running,
+.py-exit-status {
+  margin-left: 10px;
+  font-size: 11px;
+  color: #a58bb8;
+}
+
+.py-running {
+  color: #b9d8bd;
+}
+
+.py-output-body {
+  min-height: 160px;
+  max-height: 420px;
+  overflow: auto;
+  padding: 18px;
+}
+
+.py-stdout,
+.py-stderr {
+  margin: 0 0 12px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.py-stdout {
+  color: #d9e3d6;
+}
+
+.py-stderr {
+  color: #efabb6;
+}
+
+.py-muted {
+  margin: 0;
+  color: #8f769f;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.py-process-message {
+  color: #e5be88;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.py-environment {
+  margin-top: 20px;
+  padding: 16px;
+  border: 1px solid #382a41;
+  border-radius: 8px;
+  background: #19141e;
+}
+
+.py-environment > div {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.py-environment strong {
+  min-width: 105px;
+  color: #b59ac7;
+  font-weight: 500;
+}
+
+.py-environment span {
+  color: #9980ac;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.py-environment p {
+  margin: 14px 0 0;
+  color: #8a7399;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.py-notice {
+  margin-bottom: 16px;
+  padding: 11px 14px;
+  border: 1px solid #41664f;
+  border-radius: 7px;
+  background: #1c3024;
+  color: #badcc3;
+  font-size: 13px;
+}
+
+.py-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  background: #000a;
+  backdrop-filter: blur(5px);
+}
+
+.py-save-modal {
+  width: min(450px, 100%);
+  padding: 28px;
+  border: 1px solid #624574;
+  border-radius: 12px;
+  background: #211928;
+}
+
+.py-modal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.py-modal-heading h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.py-save-modal label,
+.py-save-modal input {
+  font-size: 14px;
+}
