@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from "react";
-import { Search, Plus, RefreshCw, X } from "lucide-react";
-import OdooInstancePage from "./OdooInstancePage.jsx";
-import "../../styles/odoo.css";
+import React, { useEffect, useState } from 'react';
+import { Search, Plus, RefreshCw, X } from 'lucide-react';
+import OdooInstancePage from './OdooInstancePage.jsx';
+import OdooInstanceDirectory from './OdooInstanceDirectory.jsx';
+import { PageHeader } from '@/components/common/page-header';
+import { IconButton } from '@/components/common/icon-button';
+import '../../styles/odoo.css';
 
 async function request(promise) {
   const result = await promise;
@@ -18,16 +21,14 @@ export default function OdooInstancesPanel({ serverId }) {
   const [discovered, setDiscovered] = useState(null);
   const [warnings, setWarnings] = useState([]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [selected, setSelected] = useState(null);
-  const [domain, setDomain] = useState("");
+  const [domain, setDomain] = useState('');
   const [openedId, setOpenedId] = useState(null);
 
   async function reload() {
-    const rows = await request(
-      window.orbit.servers.listOdoo(serverId)
-    );
+    const rows = await request(window.orbit.servers.listOdoo(serverId));
 
     setSaved(rows);
   }
@@ -36,10 +37,10 @@ export default function OdooInstancesPanel({ serverId }) {
     let canceled = false;
 
     request(window.orbit.servers.listOdoo(serverId))
-      .then(rows => {
+      .then((rows) => {
         if (!canceled) setSaved(rows);
       })
-      .catch(error => {
+      .catch((error) => {
         if (!canceled) setError(error.message);
       });
 
@@ -50,20 +51,16 @@ export default function OdooInstancesPanel({ serverId }) {
 
   async function discover() {
     setBusy(true);
-    setError("");
-    setNotice("");
+    setError('');
+    setNotice('');
 
     try {
-      const result = await request(
-        window.orbit.servers.discoverOdoo(serverId)
-      );
+      const result = await request(window.orbit.servers.discoverOdoo(serverId));
 
       setDiscovered(result.instances);
       setWarnings([
         ...result.warnings,
-        ...(result.limited
-          ? ["Discovery was limited to the first 40 services."]
-          : [])
+        ...(result.limited ? ['Discovery was limited to the first 40 services.'] : []),
       ]);
     } catch (error) {
       setError(error.message);
@@ -73,33 +70,31 @@ export default function OdooInstancesPanel({ serverId }) {
   }
 
   function selectInstance(instance) {
-    const existing = saved.find(
-      row => row.service === instance.service
-    );
+    const existing = saved.find((row) => row.service === instance.service);
 
     setSelected(instance);
-    setDomain(existing?.domain || "");
-    setError("");
+    setDomain(existing?.domain || '');
+    setError('');
   }
 
   async function register(event) {
     event.preventDefault();
     setBusy(true);
-    setError("");
+    setError('');
 
     try {
       await request(
         window.orbit.servers.registerOdoo({
           serverId,
           service: selected.service,
-          domain
-        })
+          domain,
+        }),
       );
 
       await reload();
 
       setSelected(null);
-      setNotice("Instance registered in Orbit.");
+      setNotice('Instance registered in Orbit.');
     } catch (error) {
       setError(error.message);
     } finally {
@@ -107,40 +102,38 @@ export default function OdooInstancesPanel({ serverId }) {
     }
   }
 
-if (openedId) {
-  return (
-    <OdooInstancePage
-      instanceId={openedId}
-      onBack={() => setOpenedId(null)}
-    />
-  );
-}
+  if (openedId) {
+    return <OdooInstancePage instanceId={openedId} onBack={() => setOpenedId(null)} />;
+  }
 
   return (
-    <section className="odoo-panel">
-      <div className="odoo-heading">
-        <div>
-          <h3>Odoo instances</h3>
-          <p>Discover existing systemd installations.</p>
-        </div>
+    <section className="odoo-panel odoo-directory-panel">
+      <PageHeader
+        title="Odoo Instances"
+        description="Manage registered Odoo installations."
+        actions={
+          <IconButton
+            icon={RefreshCw}
+            label="Refresh registered instances"
+            disabled={busy}
+            onClick={() => {
+              reload().catch((err) => setError(err.message));
+            }}
+          />
+        }
+      />
 
-        <button
-          className="secondary odoo-discover"
-          onClick={discover}
-          disabled={busy}
-        >
-          {discovered ? (
-            <RefreshCw size={16} />
-          ) : (
-            <Search size={16} />
-          )}
-
-          {busy ? "Please wait…" : "Discover"}
-        </button>
-      </div>
+      <IconButton
+        icon={Search}
+        label="Discover Odoo instances"
+        disabled={busy}
+        onClick={discover}
+      />
 
       {!selected && error && (
-        <div className="error" role="alert">{error}</div>
+        <div className="error" role="alert">
+          {error}
+        </div>
       )}
 
       {notice && (
@@ -149,70 +142,20 @@ if (openedId) {
         </div>
       )}
 
-      <div className="odoo-table-wrap">
-        <table className="odoo-table">
-          <thead>
-            <tr>
-              <th>Registered instance</th>
-              <th>Version</th>
-              <th>Last recorded status</th>
-              <th>Workers</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {saved.map(instance => (
-              <tr key={instance.id}>
-                <td>
-                  <button
-  className="odoo-instance-link"
-  onClick={() => setOpenedId(instance.id)}
->
-  {instance.domain || instance.service}
-</button>
-                  <small>{instance.service}</small>
-                  <small>
-                    Checked: {
-                      new Date(instance.updatedAt).toLocaleString()
-                    }
-                  </small>
-                </td>
-
-                <td>{instance.details.version}</td>
-
-                <td>{instance.details.status}</td>
-
-                <td>{instance.details.workers || "Unknown"}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {!saved.length && (
-        <p className="odoo-muted">
-          No instances registered yet. Click Discover to inspect
-          this server.
-        </p>
-      )}
-
+      <OdooInstanceDirectory instances={saved} busy={busy} onOpen={setOpenedId} />
       {discovered !== null && (
         <div className="odoo-results">
           <h4>Discovery results</h4>
 
           {!discovered.length && (
             <p className="odoo-muted">
-              No matching systemd services were found.
-              Docker installations and services without “odoo”
-              in their name or description need another discovery method.
+              No matching systemd services were found. Docker installations and services without
+              “odoo” in their name or description need another discovery method.
             </p>
           )}
 
-          {discovered.map(instance => (
-            <article
-              className="odoo-discovery-card"
-              key={instance.service}
-            >
+          {discovered.map((instance) => (
+            <article className="odoo-discovery-card" key={instance.service}>
               <div className="odoo-result-heading">
                 <div>
                   <strong>{instance.service}</strong>
@@ -244,23 +187,19 @@ if (openedId) {
                 <dd>{instance.runUser}</dd>
 
                 <dt>HTTP port</dt>
-                <dd>{instance.port || "Unknown"}</dd>
+                <dd>{instance.port || 'Unknown'}</dd>
 
                 <dt>Workers</dt>
-                <dd>{instance.workers || "Unknown"}</dd>
+                <dd>{instance.workers || 'Unknown'}</dd>
 
                 <dt>Configuration</dt>
-                <dd>{instance.configPath || "Not detected"}</dd>
+                <dd>{instance.configPath || 'Not detected'}</dd>
 
                 <dt>Addons paths</dt>
-                <dd>{instance.addonsPath || "Not detected"}</dd>
+                <dd>{instance.addonsPath || 'Not detected'}</dd>
               </dl>
 
-              {instance.warning && (
-                <p className="odoo-warning">
-                  {instance.warning}
-                </p>
-              )}
+              {instance.warning && <p className="odoo-warning">{instance.warning}</p>}
             </article>
           ))}
 
@@ -281,9 +220,7 @@ if (openedId) {
             aria-labelledby="odoo-register-title"
           >
             <div className="srv-heading">
-              <h2 id="odoo-register-title">
-                Register instance
-              </h2>
+              <h2 id="odoo-register-title">Register instance</h2>
 
               <button
                 className="srv-icon-button"
@@ -291,7 +228,7 @@ if (openedId) {
                 disabled={busy}
                 onClick={() => {
                   setSelected(null);
-                  setError("");
+                  setError('');
                 }}
               >
                 <X size={20} />
@@ -299,7 +236,9 @@ if (openedId) {
             </div>
 
             {error && (
-              <div className="error" role="alert">{error}</div>
+              <div className="error" role="alert">
+                {error}
+              </div>
             )}
 
             <p className="odoo-muted">{selected.service}</p>
@@ -309,7 +248,7 @@ if (openedId) {
                 Existing domain — optional
                 <input
                   value={domain}
-                  onChange={event => setDomain(event.target.value)}
+                  onChange={(event) => setDomain(event.target.value)}
                   placeholder="odoo.example.com"
                   maxLength={253}
                   disabled={busy}
@@ -317,12 +256,11 @@ if (openedId) {
               </label>
 
               <p className="odoo-muted">
-                Saves the instance in Orbit. No remote settings
-                will be changed.
+                Saves the instance in Orbit. No remote settings will be changed.
               </p>
 
               <button className="primary" disabled={busy}>
-                {busy ? "Checking and saving…" : "Save instance"}
+                {busy ? 'Checking and saving…' : 'Save instance'}
               </button>
             </form>
           </section>

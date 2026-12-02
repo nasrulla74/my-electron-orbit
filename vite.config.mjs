@@ -1,10 +1,18 @@
-import { defineConfig } from "vite";
+import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
-  base: "./",
+  base: './',
+  plugins: [tailwindcss()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./frontend/src', import.meta.url)),
+    },
+  },
   server: {
-    host: "localhost",
+    host: 'localhost',
     port: 5173,
-    strictPort: true
-  }
+    strictPort: true,
+  },
 });

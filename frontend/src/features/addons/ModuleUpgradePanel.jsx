@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { RefreshCw, Wrench } from 'lucide-react';
+
+import { RefreshCw, Wrench, Search, X } from 'lucide-react';
 
 async function request(promise) {
   const result = await promise;
@@ -15,6 +16,8 @@ export default function ModuleUpgradePanel({ instanceId, version }) {
     blocked: null,
   });
   const [selected, setSelected] = useState([]);
+  const [search, setSearch] = useState('');
+  const [detailsOpen, setDetailsOpen] = useState(true);
   const [jobId, setJobId] = useState('');
   const [reviewed, setReviewed] = useState(false);
   const [failureTest, setFailureTest] = useState(false);
@@ -67,6 +70,14 @@ export default function ModuleUpgradePanel({ instanceId, version }) {
       : ['uninstalled', 'not_discovered'].includes(row.state),
   );
 
+  const filteredModules = eligible.filter((row) =>
+    [row.name, row.repository, row.state, row.version]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
+
   const selectionVersion = JSON.stringify(
     data.modules.filter((row) => selected.includes(row.name)),
   );
@@ -109,6 +120,7 @@ export default function ModuleUpgradePanel({ instanceId, version }) {
       );
 
       setJobId(result.id);
+      setDetailsOpen(true);
       setSelected([]);
       setKey((value) => value + 1);
     } catch (err) {
@@ -121,10 +133,29 @@ export default function ModuleUpgradePanel({ instanceId, version }) {
   }
 
   return (
-    <section className="orb-workspace">
+    <section
+      className={`orb-workspace orbit-addon-workspace ${
+        detailsOpen && (data.selectedId || data.log) ? 'has-selection' : ''
+      }`}
+    >
       <div className="orb-main">
         <div className="orb-toolbar">
-          <strong>Modules</strong>
+          <div className="orbit-backups-search">
+            <Search size={14} />
+
+            <input
+              type="search"
+              placeholder="Search modules..."
+              aria-label="Search modules"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+
+          <span className="orbit-directory-count">
+            {selected.length} selected / {eligible.length}
+          </span>
+
           <span className="orb-spacer" />
 
           <button
@@ -213,7 +244,7 @@ export default function ModuleUpgradePanel({ instanceId, version }) {
                 </thead>
 
                 <tbody>
-                  {eligible.map((row) => (
+                  {filteredModules.map((row) => (
                     <tr key={row.name}>
                       <td>
                         <input
@@ -297,9 +328,9 @@ export default function ModuleUpgradePanel({ instanceId, version }) {
                 disabled={active || !selected.length}
                 onChange={(event) => setReviewed(event.target.checked)}
               />
-              I approve a fresh backup, Odoo downtime (including the maintenance backup on Odoo 17–20)
-              and database changes for the selected modules.
-              Failure requires backup-based recovery; code rollback cannot undo database changes.
+              I approve a fresh backup, Odoo downtime (including the maintenance backup on Odoo
+              17–20) and database changes for the selected modules. Failure requires backup-based
+              recovery; code rollback cannot undo database changes.
             </label>
           </>
         )}
@@ -309,20 +340,32 @@ export default function ModuleUpgradePanel({ instanceId, version }) {
         )}
 
         <div className="orb-table-wrap">
-          <table className="orb-table" style={{ fontSize: 11 }}>
+          <table className="orbit-runtime-table">
             <thead>
               <tr>
-                <th>Module job</th>
-                <th>State</th>
-                <th>Phase</th>
+                <th aria-label="Selection"></th>
+                <th>Module</th>
+                <th>Status / Version</th>
               </tr>
             </thead>
 
             <tbody>
               {data.jobs.map((job) => (
-                <tr key={job.id} onClick={() => setJobId(job.id)}>
+                <tr
+                  key={job.id}
+                  onClick={() => {
+                    setJobId(job.id);
+                    setDetailsOpen(true);
+                  }}
+                >
                   <td>
-                    <button className="orb-link" onClick={() => setJobId(job.id)}>
+                    <button
+                      className="orb-link"
+                      onClick={() => {
+                        setJobId(job.id);
+                        setDetailsOpen(true);
+                      }}
+                    >
                       {new Date(job.createdAt * 1000).toLocaleString()}
                     </button>
                   </td>
@@ -332,14 +375,33 @@ export default function ModuleUpgradePanel({ instanceId, version }) {
                   <td style={{ whiteSpace: 'normal' }}>{job.phase}</td>
                 </tr>
               ))}
+              {loaded && !filteredModules.length && (
+                <tr>
+                  <td colSpan={3} className="orbit-runtime-empty">
+                    No matching modules.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </div>
 
-      <aside className="orb-drawer">
+      <aside className="orb-drawer" hidden={!detailsOpen || (!data.selectedId && !data.log)}>
         <header>
-          <h3>Module operation details</h3>
+          <div>
+            <h3>Operation details</h3>
+            <small>Module installation and upgrade</small>
+          </div>
+
+          <button
+            className="orbit-runtime-icon"
+            title="Close details"
+            aria-label="Close details"
+            onClick={() => setDetailsOpen(false)}
+          >
+            <X size={14} />
+          </button>
         </header>
 
         <div className="orb-drawer-body">

@@ -1,10 +1,14 @@
-import React, { useEffect, useState } from "react";
-import { Plus, X, ShieldCheck, Trash2 } from "lucide-react";
-import ContainerInstancePage from "./ContainerInstancePage.jsx";
-import InstanceErrorBoundary from "../../components/InstanceErrorBoundary.jsx";
-import DeleteInstanceDialog from "./DeleteInstanceDialog.jsx";
-import "../../styles/recovery-workspace.css";
+import React, { useEffect, useState } from 'react';
+import { Plus, X, ShieldCheck, Trash2 } from 'lucide-react';
+import ContainerInstancePage from './ContainerInstancePage.jsx';
+import InstanceErrorBoundary from '../../components/InstanceErrorBoundary.jsx';
+import DeleteInstanceDialog from './DeleteInstanceDialog.jsx';
+import ContainerInstanceDirectory from './ContainerInstanceDirectory.jsx';
 
+import { PageHeader } from '@/components/common/page-header';
+import { IconButton } from '@/components/common/icon-button';
+import { RefreshCw } from 'lucide-react';
+import '../../styles/recovery-workspace.css';
 
 async function request(promise) {
   const result = await promise;
@@ -14,11 +18,11 @@ async function request(promise) {
 }
 
 const initialForm = {
-  name: "",
-  version: "16.0",
-  adminLogin: "admin",
-  adminPassword: "",
-  masterPassword: ""
+  name: '',
+  version: '16.0',
+  adminLogin: 'admin',
+  adminPassword: '',
+  masterPassword: '',
 };
 
 export default function OdooCreatePanel({ serverId }) {
@@ -28,7 +32,7 @@ export default function OdooCreatePanel({ serverId }) {
   const [open, setOpen] = useState(false);
   const [review, setReview] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const [openedId, setOpenedId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -37,7 +41,7 @@ export default function OdooCreatePanel({ serverId }) {
   async function reload() {
     const [rows, catalogue] = await Promise.all([
       request(window.orbit.servers.containerInstances(serverId)),
-      request(window.orbit.servers.runtimeCatalogue(serverId))
+      request(window.orbit.servers.runtimeCatalogue(serverId)),
     ]);
 
     setInstances(rows);
@@ -47,27 +51,25 @@ export default function OdooCreatePanel({ serverId }) {
   }
 
   useEffect(() => {
-    reload().catch(error => setError(error.message));
+    reload().catch((error) => setError(error.message));
   }, [serverId]);
 
   async function openWizard() {
-    setError("");
+    setError('');
     setResult(null);
 
     try {
       const available = await reload();
 
       if (!available.length) {
-        throw new Error(
-          "Download and verify an Odoo image in the deployment panel first."
-        );
+        throw new Error('Download and verify an Odoo image in the deployment panel first.');
       }
 
       setForm({
         ...initialForm,
-        version: available.some(image => image.version === "16.0")
-          ? "16.0"
-          : available[0].version
+        version: available.some((image) => image.version === '16.0')
+          ? '16.0'
+          : available[0].version,
       });
 
       setReview(false);
@@ -78,22 +80,22 @@ export default function OdooCreatePanel({ serverId }) {
   }
 
   function change(key, value) {
-    setForm(current => ({
+    setForm((current) => ({
       ...current,
-      [key]: value
+      [key]: value,
     }));
   }
 
   async function createInstance() {
     setBusy(true);
-    setError("");
+    setError('');
 
     try {
       const outcome = await request(
         window.orbit.servers.createContainerInstance({
           serverId,
-          ...form
-        })
+          ...form,
+        }),
       );
 
       setResult(outcome);
@@ -102,68 +104,66 @@ export default function OdooCreatePanel({ serverId }) {
       setForm({ ...initialForm });
 
       if (!outcome.success) {
-        setError(
-          outcome.error +
-          " Resources were preserved for inspection."
-        );
+        setError(outcome.error + ' Resources were preserved for inspection.');
       }
 
       await reload();
     } catch (error) {
       setError(
-        error.message +
-        " Installation may have started. Do not immediately create a duplicate."
+        error.message + ' Installation may have started. Do not immediately create a duplicate.',
       );
     } finally {
       setBusy(false);
     }
   }
 
-     if (openedId) {
+  if (openedId) {
     const backToInstances = () => {
       setOpenedId(null);
 
-      reload().catch(error => {
+      reload().catch((error) => {
         setError(error.message);
       });
     };
 
     return (
-      <InstanceErrorBoundary
-        key={openedId}
-        onBack={backToInstances}
-      >
-        <ContainerInstancePage
-          instanceId={openedId}
-          onBack={backToInstances}
-        />
+      <InstanceErrorBoundary key={openedId} onBack={backToInstances}>
+        <ContainerInstancePage instanceId={openedId} onBack={backToInstances} />
       </InstanceErrorBoundary>
     );
   }
 
   return (
-    <section className="odoo-panel">
-      <div className="odoo-heading">
-        <div>
-          <h3>Container instances</h3>
-          <p>
-            Independent Odoo installations with private database storage.
-          </p>
-        </div>
+    <section className="odoo-panel odoo-directory-panel">
+      <PageHeader
+        title="Container Instances"
+        description="Manage independent container-based Odoo installations."
+        actions={
+          <>
+            <IconButton
+              icon={RefreshCw}
+              label="Refresh instances"
+              disabled={busy}
+              onClick={() => {
+                reload().catch((err) => setError(err.message));
+              }}
+            />
 
-        <button
-          className="srv-add"
-          title="Create Odoo instance"
-          aria-label="Create Odoo instance"
-          onClick={openWizard}
-          disabled={busy}
-        >
-          <Plus size={22} />
-        </button>
-      </div>
+            <IconButton
+              icon={Plus}
+              label="Create instance"
+              variant="outline"
+              disabled={busy}
+              onClick={openWizard}
+            />
+          </>
+        }
+      />
 
       {!open && error && (
-        <div className="error" role="alert">{error}</div>
+        <div className="error" role="alert">
+          {error}
+        </div>
       )}
 
       {result?.success && (
@@ -174,7 +174,7 @@ export default function OdooCreatePanel({ serverId }) {
 
       {result?.steps?.length > 0 && (
         <div className="odoo-setup-results">
-          {result.steps.map(step => (
+          {result.steps.map((step) => (
             <div key={step}>
               <ShieldCheck size={17} />
               <span>{step}</span>
@@ -183,112 +183,36 @@ export default function OdooCreatePanel({ serverId }) {
         </div>
       )}
 
-        <label className="odoo-muted">
-  <input
-    type="checkbox"
-    style={{ width: "auto", marginRight: 6 }}
-    checked={showDeleted}
-    onChange={event =>
-      setShowDeleted(event.target.checked)
-    }
-  />
-  Show deleted
-</label>
+      {deleteTarget && (
+        <DeleteInstanceDialog
+          instance={deleteTarget}
+          onClose={() => {
+            setDeleteTarget(null);
+            reload().catch((err) => setError(err.message));
+          }}
+          onDeleted={() => {
+            setDeleteTarget(null);
+            reload().catch((err) => setError(err.message));
+          }}
+        />
+      )}
 
-{deleteTarget && (
-  <DeleteInstanceDialog
-    instance={deleteTarget}
-    onClose={() => {
-      setDeleteTarget(null);
-      reload().catch(err => setError(err.message));
-    }}
-    onDeleted={() => {
-      setDeleteTarget(null);
-      reload().catch(err => setError(err.message));
-    }}
-  />
-)}
-
-      <div className="odoo-table-wrap">
-        <table className="odoo-table">
-          <thead>
-            <tr>
-              <th>Instance</th>
-              <th>Version</th>
-              <th>Installation status</th>
-              <th>Local HTTP port</th>
-              <th></th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {instances
-  .filter(instance =>
-    showDeleted || instance.status !== "deleted"
-  )
-  .map(instance => (
-              <tr key={instance.id}>
-                <td>
-                  <button
-                                  className="odoo-instance-link"
-                                  disabled={
-  !instance.metadata.httpPort &&
-  !["deleted", "deletion-unknown"].includes(instance.status)
-}
-                                  onClick={() => setOpenedId(instance.id)}
-                                >
-                                  {instance.name}
-                                </button>
-                  <small>
-                    {instance.metadata.applicationContainer}
-                  </small>
-
-                  {instance.message && (
-                    <small>{instance.message}</small>
-                  )}
-
-                  <small>
-                    Log: /opt/orbit/instances/
-                    {instance.id}/install.log
-                  </small>
-                </td>
-
-                <td>{instance.version}</td>
-                <td>{instance.status}</td>
-
-                <td>
-                  {instance.status !== "deleted" && instance.metadata.httpPort
-                    ? `127.0.0.1:${instance.metadata.httpPort}`
-                    : "—"}
-                </td>
-                <td>
-  {instance.status !== "deleted" && (
-    <button
-      className="orb-icon orb-danger"
-      title={`Delete ${instance.name}`}
-      aria-label={`Delete ${instance.name}`}
-      disabled={busy}
-      onClick={() => setDeleteTarget(instance)}
-    >
-      <Trash2 size={14}/>
-    </button>
-  )}
-</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ContainerInstanceDirectory
+        instances={instances}
+        showDeleted={showDeleted}
+        onShowDeletedChange={setShowDeleted}
+        busy={busy}
+        onOpen={setOpenedId}
+        onDelete={setDeleteTarget}
+      />
 
       {!instances.length && (
-        <p className="odoo-muted">
-          No container instances yet. Click + to create one.
-        </p>
+        <p className="odoo-muted">No container instances yet. Click + to create one.</p>
       )}
 
       <p className="odoo-muted">
-        “Ready” records successful installation, not continuous monitoring.
-        These instances are separate from systemd-discovered installations.
+        “Ready” records successful installation, not continuous monitoring. These instances are
+        separate from systemd-discovered installations.
       </p>
 
       {open && (
@@ -301,7 +225,7 @@ export default function OdooCreatePanel({ serverId }) {
           >
             <div className="srv-heading">
               <h2 id="create-instance-title">
-                {review ? "Review installation" : "Create Odoo instance"}
+                {review ? 'Review installation' : 'Create Odoo instance'}
               </h2>
 
               <button
@@ -311,7 +235,7 @@ export default function OdooCreatePanel({ serverId }) {
                 onClick={() => {
                   setOpen(false);
                   setForm({ ...initialForm });
-                  setError("");
+                  setError('');
                 }}
               >
                 <X size={20} />
@@ -319,19 +243,23 @@ export default function OdooCreatePanel({ serverId }) {
             </div>
 
             {error && (
-              <div className="error" role="alert">{error}</div>
+              <div className="error" role="alert">
+                {error}
+              </div>
             )}
 
             {!review ? (
-              <form onSubmit={event => {
-                event.preventDefault();
-                setReview(true);
-              }}>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  setReview(true);
+                }}
+              >
                 <label>
                   Instance name
                   <input
                     value={form.name}
-                    onChange={e => change("name", e.target.value)}
+                    onChange={(e) => change('name', e.target.value)}
                     placeholder="migration-test-v16"
                     pattern="[a-z][a-z0-9-]{2,39}"
                     minLength={3}
@@ -342,11 +270,8 @@ export default function OdooCreatePanel({ serverId }) {
 
                 <label>
                   Verified Odoo version
-                  <select
-                    value={form.version}
-                    onChange={e => change("version", e.target.value)}
-                  >
-                    {images.map(image => (
+                  <select value={form.version} onChange={(e) => change('version', e.target.value)}>
+                    {images.map((image) => (
                       <option key={image.version} value={image.version}>
                         Odoo {image.version} Community
                       </option>
@@ -358,7 +283,7 @@ export default function OdooCreatePanel({ serverId }) {
                   Administrator login
                   <input
                     value={form.adminLogin}
-                    onChange={e => change("adminLogin", e.target.value)}
+                    onChange={(e) => change('adminLogin', e.target.value)}
                     maxLength={150}
                     autoComplete="off"
                     required
@@ -370,7 +295,7 @@ export default function OdooCreatePanel({ serverId }) {
                   <input
                     type="password"
                     value={form.adminPassword}
-                    onChange={e => change("adminPassword", e.target.value)}
+                    onChange={(e) => change('adminPassword', e.target.value)}
                     minLength={12}
                     maxLength={200}
                     autoComplete="new-password"
@@ -383,7 +308,7 @@ export default function OdooCreatePanel({ serverId }) {
                   <input
                     type="password"
                     value={form.masterPassword}
-                    onChange={e => change("masterPassword", e.target.value)}
+                    onChange={(e) => change('masterPassword', e.target.value)}
                     minLength={12}
                     maxLength={200}
                     pattern="[A-Za-z0-9!@$^*_=+.-]{12,200}"
@@ -393,15 +318,12 @@ export default function OdooCreatePanel({ serverId }) {
                 </label>
 
                 <p className="odoo-muted">
-                  Master password: use letters, numbers, or
-                  ! @ $ ^ * _ = + . -
+                  Master password: use letters, numbers, or ! @ $ ^ * _ = + . -
                   <br />
                   Keep both passwords in your password manager.
                 </p>
 
-                <button className="primary">
-                  Review installation
-                </button>
+                <button className="primary">Review installation</button>
               </form>
             ) : (
               <>
@@ -426,34 +348,24 @@ export default function OdooCreatePanel({ serverId }) {
                 </dl>
 
                 <p className="odoo-warning">
-                  This creates a new empty test instance.
-                  It does not restore or modify your production database.
-                  Keep Orbit open until installation finishes.
+                  This creates a new empty test instance. It does not restore or modify your
+                  production database. Keep Orbit open until installation finishes.
                 </p>
 
                 {busy && (
                   <div className="srv-notice" role="status">
-                    Creating the database and Odoo instance.
-                    This can take several minutes.
-                    Results appear when installation finishes.
+                    Creating the database and Odoo instance. This can take several minutes. Results
+                    appear when installation finishes.
                   </div>
                 )}
 
                 <div className="srv-form-actions">
-                  <button
-                    className="secondary"
-                    disabled={busy}
-                    onClick={() => setReview(false)}
-                  >
+                  <button className="secondary" disabled={busy} onClick={() => setReview(false)}>
                     Back
                   </button>
 
-                  <button
-                    className="primary"
-                    disabled={busy}
-                    onClick={createInstance}
-                  >
-                    {busy ? "Installing…" : "Create instance"}
+                  <button className="primary" disabled={busy} onClick={createInstance}>
+                    {busy ? 'Installing…' : 'Create instance'}
                   </button>
                 </div>
               </>

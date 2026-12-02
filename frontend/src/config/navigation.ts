@@ -1,0 +1,52 @@
+import {
+  LayoutDashboard,
+  MessageSquare,
+  History,
+  Hash,
+  Library,
+  UsersRound,
+  ReceiptText,
+  Server,
+  Code2,
+  CalendarClock,
+  LayoutTemplate,
+  Workflow,
+} from 'lucide-react';
+
+export const navigationGroups = [
+  {
+    label: 'Workspace',
+    items: [
+      { name: 'Overview', icon: LayoutDashboard },
+      { name: 'Library', icon: Library },
+    ],
+  },
+  {
+    label: 'AI Studio',
+    items: [
+      { name: 'Chat', icon: MessageSquare },
+      { name: 'Chat history', icon: History },
+      { name: 'Channels & hashtags', icon: Hash },
+    ],
+  },
+  {
+    label: 'Personal',
+    items: [{ name: 'Family Records', icon: UsersRound }],
+  },
+  {
+    label: 'Business',
+    items: [{ name: 'Workflows', icon: Workflow }],
+  },
+  {
+    label: 'Infrastructure',
+    items: [{ name: 'Servers', icon: Server }],
+  },
+  {
+    label: 'Tools',
+    items: [
+      { name: 'Python workspace', icon: Code2 },
+      { name: 'Scheduled tasks', icon: CalendarClock },
+      { name: 'UI Preview', icon: LayoutTemplate },
+    ],
+  },
+];

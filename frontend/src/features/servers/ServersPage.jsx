@@ -4,6 +4,14 @@ import OdooInstancesPanel from '../instances/OdooInstancesPanel.jsx';
 import OdooRuntimePanel from '../instances/OdooRuntimePanel.jsx';
 import OdooCreatePanel from '../instances/OdooCreatePanel.jsx';
 import LocalBackupImportPanel from '../restores/LocalBackupImportPanel.jsx';
+import { PageHeader } from '@/components/common/page-header';
+import { IconButton } from '@/components/common/icon-button';
+import { SplitView } from '@/components/common/split-view';
+import { StatusIndicator } from '@/components/common/status-indicator';
+import { serverSections } from './server-sections.js';
+
+import ServerDirectory from './ServerDirectory.jsx';
+import ServerDetailPanel from './ServerDetailPanel.jsx';
 
 import '../../styles/servers.css';
 
@@ -54,14 +62,17 @@ function Metric({ label, percent, detail }) {
   );
 }
 
-function ServerDashboard({ server, onBack }) {
+function ServerDashboard({ server, onBack, initialSection = 'overview' }) {
   const [metrics, setMetrics] = useState(null);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [updated, setUpdated] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [section, setSection] = useState(initialSection);
 
   useEffect(() => {
+    if (section !== 'overview') return;
+
     let canceled = false;
     let timer;
 
@@ -81,8 +92,8 @@ function ServerDashboard({ server, onBack }) {
           setUpdated(new Date());
           setError('');
         }
-      } catch (error) {
-        if (!canceled) setError(error.message);
+      } catch (err) {
+        if (!canceled) setError(err.message);
       } finally {
         if (!canceled) {
           setRefreshing(false);
@@ -91,103 +102,146 @@ function ServerDashboard({ server, onBack }) {
       }
     }
 
-    refresh();
+    void refresh();
 
     return () => {
       canceled = true;
       clearTimeout(timer);
     };
-  }, [server.id, refreshKey]);
+  }, [server.id, refreshKey, section]);
 
   return (
-    <section>
-      <button className="srv-back" onClick={onBack}>
-        <ArrowLeft size={16} /> Back to servers
-      </button>
+    <section className="server-dashboard">
+      <PageHeader
+        title={server.name}
+        description={`${server.username}@${server.host}:${server.port}`}
+        actions={
+          <>
+            <IconButton icon={ArrowLeft} label="Back to servers" onClick={onBack} />
 
-      <div className="srv-heading">
-        <div>
-          <h2>{server.name}</h2>
-          <p>
-            {server.username}@{server.host}:{server.port}
-          </p>
-        </div>
+            {section === 'overview' && (
+              <IconButton
+                icon={RefreshCw}
+                label="Refresh server metrics"
+                disabled={refreshing}
+                onClick={() => setRefreshKey((value) => value + 1)}
+              />
+            )}
+          </>
+        }
+      />
 
-        <button
-          className="srv-icon-button"
-          title="Refresh metrics"
-          aria-label="Refresh metrics"
-          disabled={refreshing}
-          onClick={() => setRefreshKey((value) => value + 1)}
-        >
-          <RefreshCw size={19} />
-        </button>
+      {/* Navigation */}
+
+      <div className="server-section-toolbar">
+        {serverSections.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={section === id}
+            onClick={() => setSection(id)}
+          >
+            <Icon size={15} />
+            {label}
+          </button>
+        ))}
       </div>
 
-      <div className="srv-status">
-        <span className={error ? 'srv-dot offline' : metrics ? 'srv-dot' : 'srv-dot pending'} />
+      {/* Server overview */}
 
-        {error
-          ? 'Disconnected — displayed metrics may be stale'
-          : refreshing
-            ? 'Checking server…'
-            : metrics
-              ? 'Last check successful'
-              : 'Waiting for metrics'}
-      </div>
-
-      {error && (
-        <div className="error" role="alert">
-          {error}
-        </div>
-      )}
-
-      {metrics && (
+      {section === 'overview' && (
         <>
-          <div className="srv-stat-grid">
-            <div className="srv-stat">
-              <span>CPU cores</span>
-              <strong>{metrics.cores}</strong>
-            </div>
-
-            <div className="srv-stat">
-              <span>Operating system</span>
-              <strong>{metrics.os}</strong>
-            </div>
-
-            <div className="srv-stat">
-              <span>Uptime</span>
-              <strong>{uptime(metrics.uptimeSeconds)}</strong>
-            </div>
-          </div>
-
-          <div className="srv-panel">
-            <Metric label="CPU" percent={metrics.cpuPercent} detail={`${metrics.cpuPercent}%`} />
-
-            <Metric
-              label="Memory"
-              percent={(metrics.memoryUsed / metrics.memoryTotal) * 100}
-              detail={`${size(metrics.memoryUsed)} / ${size(metrics.memoryTotal)}`}
+          <div className="server-dashboard-status">
+            <StatusIndicator
+              label={
+                error ? 'Disconnected' : refreshing ? 'Checking' : metrics ? 'Connected' : 'Waiting'
+              }
+              tone={error ? 'danger' : refreshing ? 'info' : metrics ? 'success' : 'neutral'}
             />
 
-            <Metric
-              label="Disk — root filesystem"
-              percent={(metrics.diskUsed / metrics.diskTotal) * 100}
-              detail={`${size(metrics.diskUsed)} / ${size(metrics.diskTotal)}`}
-            />
-
-            <div className="srv-meta">
-              <span>Python {metrics.pythonVersion}</span>
-              <span>Hostname: {metrics.hostname}</span>
-              <span>Updated: {updated?.toLocaleTimeString()}</span>
-            </div>
+            {updated && (
+              <span className="text-xs text-muted-foreground">
+                Last checked: {updated.toLocaleTimeString()}
+              </span>
+            )}
           </div>
+
+          {error && (
+            <div className="error" role="alert">
+              {error}
+            </div>
+          )}
+
+          {metrics && (
+            <>
+              <div className="srv-stat-grid">
+                <div className="srv-stat">
+                  <span>CPU cores</span>
+                  <strong>{metrics.cores}</strong>
+                </div>
+
+                <div className="srv-stat">
+                  <span>Operating system</span>
+                  <strong>{metrics.os}</strong>
+                </div>
+
+                <div className="srv-stat">
+                  <span>Uptime</span>
+                  <strong>{uptime(metrics.uptimeSeconds)}</strong>
+                </div>
+              </div>
+
+              <div className="srv-panel">
+                <Metric
+                  label="CPU"
+                  percent={metrics.cpuPercent}
+                  detail={`${metrics.cpuPercent}%`}
+                />
+
+                <Metric
+                  label="Memory"
+                  percent={
+                    metrics.memoryTotal > 0 ? (metrics.memoryUsed / metrics.memoryTotal) * 100 : 0
+                  }
+                  detail={`${size(metrics.memoryUsed)} / ${size(metrics.memoryTotal)}`}
+                />
+
+                <Metric
+                  label="Disk — root filesystem"
+                  percent={metrics.diskTotal > 0 ? (metrics.diskUsed / metrics.diskTotal) * 100 : 0}
+                  detail={`${size(metrics.diskUsed)} / ${size(metrics.diskTotal)}`}
+                />
+
+                <div className="srv-meta">
+                  <span>Python {metrics.pythonVersion}</span>
+
+                  <span>Hostname: {metrics.hostname}</span>
+
+                  <span>Updated: {updated?.toLocaleTimeString()}</span>
+                </div>
+              </div>
+            </>
+          )}
         </>
       )}
-      <LocalBackupImportPanel key={server.id} serverId={server.id} />
-      <OdooRuntimePanel serverId={server.id} />
-      <OdooCreatePanel serverId={server.id} />
-      <OdooInstancesPanel serverId={server.id} />
+
+      {/* Management sections */}
+
+      <div hidden={section !== 'deployments'}>
+        <OdooRuntimePanel serverId={server.id} />
+      </div>
+
+      <div hidden={section !== 'containers'}>
+        <OdooCreatePanel serverId={server.id} />
+      </div>
+
+      <div hidden={section !== 'backups'}>
+        <LocalBackupImportPanel key={server.id} serverId={server.id} />
+      </div>
+
+      <div hidden={section !== 'instances'}>
+        <OdooInstancesPanel serverId={server.id} />
+      </div>
     </section>
   );
 }
@@ -202,6 +256,10 @@ export default function ServersPage() {
   const [notice, setNotice] = useState('');
   const [verification, setVerification] = useState(null);
   const [removeTarget, setRemoveTarget] = useState(null);
+  const [previewId, setPreviewId] = useState(null);
+
+  const preview = servers.find((server) => server.id === previewId);
+  const [workspaceSection, setWorkspaceSection] = useState('overview');
 
   async function reload() {
     setServers(await request(window.orbit.servers.list()));
@@ -301,32 +359,48 @@ export default function ServersPage() {
   }
 
   if (selected) {
-    return <ServerDashboard key={selected.id} server={selected} onBack={() => setSelected(null)} />;
+    return (
+      <ServerDashboard
+        key={selected.id}
+        server={selected}
+        initialSection={workspaceSection}
+        onBack={() => setSelected(null)}
+      />
+    );
   }
 
   return (
-    <section>
-      <div className="srv-heading">
-        <div>
-          <h2>Servers</h2>
-          <p>Your VPS connections and system health.</p>
-        </div>
+    <section className="server-workspace">
+      <PageHeader
+        title="Servers"
+        description="Manage server connections and infrastructure."
+        actions={
+          <>
+            <IconButton
+              icon={RefreshCw}
+              label="Refresh server directory"
+              disabled={busy}
+              onClick={() => {
+                reload().catch((err) => setError(err.message));
+              }}
+            />
 
-        <button
-          className="srv-add"
-          aria-label="Add server"
-          title="Add server"
-          onClick={() => {
-            setForm({ ...emptyForm });
-            setVerification(null);
-            setNotice('');
-            setError('');
-            setAdding(true);
-          }}
-        >
-          <Plus size={22} />
-        </button>
-      </div>
+            <IconButton
+              icon={Plus}
+              label="Add server"
+              variant="outline"
+              disabled={busy}
+              onClick={() => {
+                setForm({ ...emptyForm });
+                setVerification(null);
+                setNotice('');
+                setError('');
+                setAdding(true);
+              }}
+            />
+          </>
+        }
+      />
 
       {!adding && !removeTarget && error && (
         <div className="error" role="alert">
@@ -340,43 +414,33 @@ export default function ServersPage() {
         </div>
       )}
 
-      <div className="srv-grid">
-        {servers.map((server) => (
-          <article className="srv-card" key={server.id}>
-            <button className="srv-card-main" onClick={() => setSelected(server)}>
-              <Server size={27} />
-              <h3>{server.name}</h3>
-              <p>
-                {server.username}@{server.host}
-              </p>
-              <span>
-                Port {server.port} · {server.authType === 'key' ? 'SSH key' : 'Password'}
-              </span>
-              <small>Open to check server status →</small>
-            </button>
-
-            <button
-              className="srv-remove"
-              aria-label={`Remove ${server.name}`}
-              title="Remove from Orbit"
-              onClick={() => {
+      <SplitView
+        details={
+          preview ? (
+            <ServerDetailPanel
+              key={preview.id}
+              server={preview}
+              busy={busy}
+              onClose={() => setPreviewId(null)}
+              onOpen={(server, section) => {
+                setWorkspaceSection(section);
+                setSelected(server);
+              }}
+              onRemove={(server) => {
                 setError('');
                 setRemoveTarget(server);
               }}
-            >
-              <Trash2 size={16} />
-            </button>
-          </article>
-        ))}
-      </div>
-
-      {!servers.length && (
-        <div className="srv-empty">
-          <Server size={42} />
-          <h3>Connect your first VPS</h3>
-          <p>Click + to add your Ubuntu server.</p>
-        </div>
-      )}
+            />
+          ) : undefined
+        }
+      >
+        <ServerDirectory
+          servers={servers}
+          selectedId={previewId}
+          busy={busy}
+          onSelect={(server) => setPreviewId(server.id)}
+        />
+      </SplitView>
 
       {adding && (
         <div className="srv-backdrop">
@@ -389,19 +453,18 @@ export default function ServersPage() {
             <div className="srv-heading">
               <h2 id="srv-add-title">Add server</h2>
 
-              <button
-                className="srv-icon-button"
-                aria-label="Close"
+              <IconButton
+                icon={X}
+                label="Close dialog"
                 disabled={busy}
                 onClick={() => {
                   setAdding(false);
                   setForm({ ...emptyForm });
+                  setVerification(null);
                   setError('');
                   setNotice('');
                 }}
-              >
-                <X size={20} />
-              </button>
+              />
             </div>
 
             {error && (

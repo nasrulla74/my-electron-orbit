@@ -1,6 +1,9 @@
 const { registerInvoices } = require('../invoices/invoices.cjs');
 const { registerFamily } = require('../family/family.cjs');
-const { dialog: FamilyDocumentDialog, Notification: FamilyDocumentNotification } = require('electron');
+const {
+  dialog: FamilyDocumentDialog,
+  Notification: FamilyDocumentNotification,
+} = require('electron');
 
 const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, clipboard } = require('electron');
 
@@ -78,7 +81,7 @@ function registerAuthHandlers() {
           pythonWorkspace?.stop('Stopped because you logged out.');
           servers?.disconnectAll();
           tasks?.cancelAll();
-  invoices?.cancelAll();
+          invoices?.cancelAll();
           ai?.cancelAll();
         }
 
@@ -179,18 +182,23 @@ app.whenReady().then(() => {
   });
 
   tasks = registerTasks({
-  safeStorage,
+    safeStorage,
     app,
     ipcMain,
     auth,
     ai,
     isTrustedRequest,
   });
-  invoices = registerInvoices({ app, ipcMain, auth, safeStorage, isTrustedRequest });
+  invoices = registerInvoices({ app, ipcMain, auth, safeStorage, isTrustedRequest, ai });
   if (process.platform === 'win32') app.setAppUserModelId('com.orbit.desktop');
-  familyRecords = registerFamily({ app, ipcMain, auth, safeStorage, isTrustedRequest,
+  familyRecords = registerFamily({
+    app,
+    ipcMain,
+    auth,
+    safeStorage,
+    isTrustedRequest,
     dialog: FamilyDocumentDialog,
-    Notification: FamilyDocumentNotification
+    Notification: FamilyDocumentNotification,
   });
 
   library = registerLibrary({

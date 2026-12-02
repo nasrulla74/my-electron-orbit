@@ -89,7 +89,7 @@ button.orb-icon:hover:not(:disabled) {
 }
 
 button.orb-icon:disabled {
-  opacity: .4;
+  opacity: 0.4;
   cursor: default;
 }
 
@@ -405,7 +405,7 @@ button.orb-link {
   overflow-wrap: anywhere;
 }
 
-.orb-delete input[type=checkbox] {
+.orb-delete input[type='checkbox'] {
   width: auto;
   margin-right: 8px;
 }
@@ -437,12 +437,12 @@ button.orb-mini {
 }
 
 .orb-drawer button.primary::before {
-  content: "✓";
+  content: '✓';
   font-size: 16px;
 }
 
 .orb-drawer .srv-form-actions button.secondary::before {
-  content: "▶";
+  content: '▶';
   font-size: 13px;
 }
 
@@ -451,7 +451,7 @@ button.orb-mini {
   height: 15px;
 }
 
-@media(max-width:1200px) {
+@media (max-width: 1200px) {
   .orb-workspace {
     grid-template-columns: minmax(0, 1fr) 300px;
   }
@@ -461,7 +461,7 @@ button.orb-mini {
   }
 }
 
-@media(max-width:950px) {
+@media (max-width: 950px) {
   .orb-workspace {
     display: block;
     position: relative;
@@ -479,5 +479,476 @@ button.orb-mini {
     width: min(360px, 100%);
     z-index: 5;
     box-shadow: -10px 0 30px #0006;
+  }
+}
+
+/* ==================================================
+   Orbit — Local Backups Directory
+   ================================================== */
+
+.orbit-backups.orb-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 500px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.orbit-backups.orb-workspace.has-selection {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+
+.orbit-backups .orb-main {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Toolbar */
+
+.orbit-backups .orb-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.orbit-backups .orb-spacer {
+  flex: 1;
+}
+
+.orbit-backups-search {
+  position: relative;
+  width: 230px;
+  max-width: 100%;
+}
+
+.orbit-backups-search > svg {
+  position: absolute;
+  left: 9px;
+  top: 8px;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+
+.orbit-backups-search input {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--input);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.orbit-backups-count {
+  padding-left: 6px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+/* Icon buttons */
+
+.orbit-backups .orb-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.orbit-backups .orb-icon:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.orbit-backups .orb-icon:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Directory */
+
+.orbit-backups .orb-table-wrap {
+  overflow-x: auto;
+}
+
+.orbit-backups tbody tr {
+  cursor: pointer;
+}
+
+.orbit-backups tbody tr.orbit-backup-selected {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.orbit-backup-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.orbit-backup-file-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.orbit-backup-file-name {
+  min-width: 0;
+}
+
+.orbit-backup-link {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.orbit-runtime-dot.pending {
+  background: #d97706;
+}
+
+/* Details drawer */
+
+.orbit-backups .orb-drawer {
+  display: flex;
+  flex-direction: column;
+  position: static;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.orbit-backups .orb-drawer[hidden] {
+  display: none !important;
+}
+
+.orbit-backups .orb-drawer > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.orbit-backups .orb-drawer > header h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.orbit-backups .orb-drawer > header small {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.orbit-backups .orb-drawer-body {
+  padding: 12px;
+  line-height: 1.6;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.orbit-backups .orb-drawer-body p {
+  margin: 6px 0;
+}
+
+.orbit-backups .orb-drawer-body code {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+.orbit-backups progress {
+  accent-color: var(--foreground);
+}
+
+/* Smaller windows */
+
+@media (max-width: 850px) {
+  .orbit-backups.orb-workspace.has-selection {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .orbit-backups .orb-drawer {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+/* ==================================================
+   Orbit — Addons and Modules
+   ================================================== */
+
+.orbit-addon-workspace.orb-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 450px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.orbit-addon-workspace.orb-workspace.has-selection {
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
+
+/* Main content */
+
+.orbit-addon-workspace .orb-main {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Toolbar */
+
+.orbit-addon-workspace .orb-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.orbit-directory-count {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Repository information */
+
+.orbit-repository-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.orbit-repository-name > div:last-child {
+  min-width: 0;
+}
+
+.orbit-repository-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+.orbit-repository-name small {
+  max-width: 280px;
+  overflow-wrap: anywhere;
+}
+
+/* Selected row */
+
+.orbit-addon-workspace tr.orbit-directory-selected {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Drawer */
+
+.orbit-addon-workspace .orb-drawer {
+  position: static;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.orbit-addon-workspace .orb-drawer[hidden] {
+  display: none !important;
+}
+
+.orbit-addon-workspace .orb-drawer > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.orbit-addon-workspace .orb-drawer h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.orbit-addon-workspace .orb-drawer header small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.orbit-addon-workspace .orb-drawer-body {
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Field details */
+
+.orbit-addon-workspace .orb-field {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.orbit-addon-workspace .orb-field > span {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.orbit-addon-workspace code {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+/* Forms */
+
+.orbit-addon-workspace label {
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.orbit-addon-workspace input:not([type='checkbox']):not([type='radio']),
+.orbit-addon-workspace select {
+  min-height: 30px;
+  padding: 6px 9px;
+  border: 1px solid var(--input);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.orbit-addon-workspace .orbit-backups-search input {
+  padding-left: 30px;
+}
+
+.orbit-addon-workspace input[type='checkbox'] {
+  accent-color: var(--foreground);
+}
+
+/* Tables */
+
+.orbit-addon-workspace .orb-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.orbit-addon-workspace .orb-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.orbit-addon-workspace .orb-link:hover {
+  text-decoration: underline;
+}
+
+/* Notices and logs */
+
+.orbit-addon-workspace .odoo-muted {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.orbit-addon-workspace .odoo-warning {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.orbit-addon-workspace .odoo-logs {
+  padding: 10px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: monospace;
+  font-size: 11px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+  .orbit-addon-workspace.orb-workspace.has-selection {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .orbit-addon-workspace .orb-drawer {
+    border-left: 0;
+    border-top: 1px solid var(--border);
   }
 }

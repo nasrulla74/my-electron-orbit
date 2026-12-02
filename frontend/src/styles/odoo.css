@@ -214,7 +214,7 @@
   border-radius: 7px;
   background: #120e17;
   color: #d6c2e5;
-  font-family: Consolas, "Courier New", monospace;
+  font-family: Consolas, 'Courier New', monospace;
   font-size: 12px;
   line-height: 1.8;
   white-space: pre-wrap;
@@ -356,7 +356,7 @@
 }
 
 .odoo-access-panel input {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: Consolas, 'Courier New', monospace;
   font-size: 13px;
 }
 
@@ -372,7 +372,7 @@
   outline: none;
   background: #120e17;
   color: #e0cbed;
-  font-family: Consolas, "Courier New", monospace;
+  font-family: Consolas, 'Courier New', monospace;
   font-size: 14px;
   line-height: 1.8;
   tab-size: 4;
@@ -416,7 +416,7 @@
 }
 
 .backup-card input {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: Consolas, 'Courier New', monospace;
   font-size: 12px;
 }
 
@@ -495,4 +495,1014 @@
   overflow-wrap: anywhere;
   user-select: text;
   font-size: 12px;
+}
+
+.odoo-directory-panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+}
+
+.container-directory-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.container-directory-filter input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--primary);
+}
+
+/* ==================================================
+   Orbit — Odoo Management Theme
+   ================================================== */
+
+.server-dashboard .odoo-panel:not(.odoo-directory-panel) {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+/* Headings */
+
+.server-dashboard .odoo-heading {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.server-dashboard .odoo-heading h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.server-dashboard .odoo-heading p,
+.server-dashboard .odoo-result-heading p,
+.server-dashboard .odoo-muted {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.server-dashboard .odoo-heading p {
+  margin-top: 4px;
+}
+
+.server-dashboard .odoo-result-heading strong {
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+/* Cards and result panels */
+
+.server-dashboard .odoo-discovery-card,
+.server-dashboard .runtime-image,
+.server-dashboard .runtime-history,
+.server-dashboard .odoo-setup-results,
+.server-dashboard .backup-card,
+.server-dashboard .odoo-access-panel,
+.server-dashboard .settings-config {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Legacy primary buttons */
+
+.server-dashboard .odoo-panel button.primary {
+  min-height: 30px;
+  padding: 6px 12px;
+  border: 1px solid var(--primary);
+  border-radius: 4px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.server-dashboard .odoo-panel button.primary:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+/* Legacy secondary buttons */
+
+.server-dashboard .odoo-panel button.secondary {
+  min-height: 30px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.server-dashboard .odoo-panel button.secondary:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.server-dashboard .odoo-panel button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Form controls */
+
+.server-dashboard
+  .odoo-panel:not(.odoo-directory-panel)
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):not([data-slot]),
+.server-dashboard .odoo-panel select:not([data-slot]),
+.server-dashboard .odoo-panel textarea:not([data-slot]) {
+  padding: 6px 10px;
+  min-height: 30px;
+  border: 1px solid var(--input);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.server-dashboard .odoo-panel label {
+  font-size: 12px;
+  color: var(--foreground);
+}
+
+.server-dashboard .odoo-panel input::placeholder,
+.server-dashboard .odoo-panel textarea::placeholder {
+  color: var(--muted-foreground);
+}
+
+/* Legacy tables */
+
+.server-dashboard .odoo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.server-dashboard .odoo-table th {
+  padding: 8px 10px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-bottom: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.server-dashboard .odoo-table td {
+  padding: 8px 10px;
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border);
+}
+
+.server-dashboard .odoo-table tbody tr:hover {
+  background: var(--accent);
+}
+
+.server-dashboard .odoo-table small {
+  color: var(--muted-foreground);
+}
+
+/* Record details */
+
+.server-dashboard .odoo-details {
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 6px 12px;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.server-dashboard .odoo-details dt {
+  color: var(--muted-foreground);
+}
+
+.server-dashboard .odoo-details dd {
+  color: var(--foreground);
+}
+
+/* Operation buttons */
+
+.server-dashboard .odoo-operation-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.server-dashboard .odoo-operation-buttons > button {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+/* Internal tabs */
+
+.server-dashboard .odoo-tabs {
+  gap: 4px;
+  border-color: var(--border);
+}
+
+.server-dashboard .odoo-tabs button {
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.server-dashboard .odoo-tabs button:hover,
+.server-dashboard .odoo-tabs button.active {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Notices */
+
+.server-dashboard .odoo-warning,
+.server-dashboard .srv-notice {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+/* Logs */
+
+.server-dashboard .odoo-logs {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.server-dashboard .odoo-instance-link {
+  color: var(--foreground);
+}
+
+/* Preserve new directory layouts */
+
+.server-dashboard .odoo-directory-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* ==================================================
+   Orbit — Runtime Deployment Workspace
+   ================================================== */
+
+.orbit-runtime {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--foreground);
+}
+
+.orbit-runtime-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+/* Card headers */
+
+.orbit-runtime-heading {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.orbit-runtime-title,
+.orbit-runtime-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.orbit-runtime-title > svg {
+  color: var(--muted-foreground);
+}
+
+.orbit-runtime-title h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* Buttons */
+
+.orbit-runtime-icon,
+.orbit-runtime-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.orbit-runtime-icon {
+  width: 28px;
+  padding: 0;
+}
+
+.orbit-runtime-icon:hover:not(:disabled),
+.orbit-runtime-button:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.orbit-runtime-icon:disabled,
+.orbit-runtime-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.orbit-runtime-button.primary-action {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+/* Version selector */
+
+.orbit-runtime-actions select {
+  width: 140px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--input);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+/* System information */
+
+.orbit-runtime-properties {
+  display: grid;
+  grid-template-columns:
+    120px minmax(0, 1fr)
+    120px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 12px;
+}
+
+.orbit-runtime-properties > span {
+  color: var(--muted-foreground);
+}
+
+.orbit-runtime-properties > strong {
+  color: var(--foreground);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Status indicators */
+
+.orbit-runtime-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+.orbit-runtime-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+
+.orbit-runtime-dot.ready {
+  background: #10b981;
+}
+
+.orbit-runtime-dot.failed {
+  background: var(--destructive);
+}
+
+/* Tables */
+
+.orbit-runtime-table-wrapper {
+  overflow-x: auto;
+}
+
+.orbit-runtime-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 12px;
+}
+
+.orbit-runtime-table th {
+  padding: 8px 12px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.orbit-runtime-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.orbit-runtime-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.orbit-runtime-table tbody tr:hover {
+  background: var(--muted);
+}
+
+.orbit-runtime-table strong {
+  font-weight: 500;
+}
+
+.orbit-runtime-table small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.orbit-runtime-table td.orbit-runtime-empty {
+  height: 70px;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+/* Help text */
+
+.orbit-runtime-muted {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.orbit-runtime-card > p {
+  margin: 0;
+  padding: 10px 12px;
+}
+
+/* Collapsible operation details */
+
+.orbit-runtime-logs {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.orbit-runtime-logs summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.orbit-runtime-log-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.orbit-runtime-log-item svg {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+
+/* Modal footer */
+
+.orbit-runtime-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+/* Smaller windows */
+
+@media (max-width: 900px) {
+  .orbit-runtime-properties {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+}
+/* ==================================================
+   Orbit — Odoo Instance Workspace
+   ================================================== */
+
+.orbit-instance-page {
+  width: 100%;
+  min-width: 0;
+  gap: 10px;
+}
+
+/* Header */
+
+.orbit-instance-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 4px 0 8px;
+}
+
+.orbit-instance-heading-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.orbit-instance-heading h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.orbit-instance-heading p {
+  margin: 4px 0 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+/* Navigation */
+
+.orbit-instance-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.orbit-instance-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.orbit-instance-tabs button:hover,
+.orbit-instance-tabs button.selected {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.orbit-instance-tabs button.selected {
+  font-weight: 500;
+}
+
+/* Overview metrics */
+
+.orbit-instance-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.orbit-instance-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.orbit-instance-metrics span {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+
+.orbit-instance-metrics strong {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--foreground);
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.orbit-instance-page .orbit-runtime-heading h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Logs */
+
+.orbit-instance-logs {
+  margin: 10px;
+  padding: 12px;
+  min-height: 280px;
+  max-height: 550px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Footer */
+
+.orbit-instance-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.orbit-instance-empty {
+  padding: 40px;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+/* Responsive layout */
+
+@media (max-width: 950px) {
+  .orbit-instance-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* ==================================================
+   Orbit — Container Instance Workspace
+   ================================================== */
+
+.orbit-container-page.orb-instance {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--foreground);
+}
+
+.orbit-container-page > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Header action buttons */
+
+.orbit-container-page .orb-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.orbit-container-page .orb-actions > button,
+.orbit-container-page .orb-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+  width: auto;
+  min-height: 28px;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.orbit-container-page .orb-actions > button:hover:not(:disabled),
+.orbit-container-page .orb-icon:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.orbit-container-page .orb-actions > button:disabled,
+.orbit-container-page .orb-icon:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Log selector */
+
+.orbit-log-switch {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--muted);
+}
+
+.orbit-log-switch button {
+  height: 25px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.orbit-log-switch button.selected {
+  background: var(--card);
+  color: var(--foreground);
+}
+
+/* Existing panel containers */
+
+.orbit-container-page .srv-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.orbit-container-page .orb-notice {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+/* Prevent wide content from expanding the workspace */
+
+.orbit-container-page pre {
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto;
+}
+
+.orbit-container-page .odoo-table-wrap,
+.orbit-container-page .orb-table-wrap {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.orbit-container-page .orbit-instance-heading-left {
+  min-width: 0;
+}
+
+.orbit-container-page .orbit-instance-heading-left h2 {
+  overflow-wrap: anywhere;
+}
+/* ==================================================
+   Orbit — Instance Settings
+   ================================================== */
+
+.orbit-settings {
+  width: 100%;
+  min-width: 0;
+  font-size: 12px;
+}
+
+/* Navigation */
+
+.orbit-settings .orbit-settings-tabs {
+  margin: 0;
+  padding: 5px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+/* Content */
+
+.orbit-settings-content {
+  min-width: 0;
+  padding: 12px;
+}
+
+.orbit-settings-section-title {
+  margin: 0 0 12px;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Forms */
+
+.orbit-settings-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  align-items: start;
+}
+
+.orbit-settings-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.orbit-settings-form input,
+.orbit-settings-form select {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--input);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.orbit-settings-form input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.orbit-settings-form input:focus,
+.orbit-settings .settings-config:focus {
+  outline: 1px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.orbit-settings-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+/* Private repository credentials */
+
+.orbit-settings .settings-private {
+  grid-column: 1 / -1;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.orbit-settings .settings-private summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.orbit-settings .settings-private label {
+  margin-top: 10px;
+}
+
+/* Configuration editor */
+
+.orbit-settings .settings-config {
+  display: block;
+  width: 100%;
+  min-height: 320px;
+  padding: 12px;
+  border: 1px solid var(--input);
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  resize: vertical;
+  box-shadow: none;
+}
+
+/* Password form */
+
+.orbit-settings .orbit-password-form {
+  max-width: 680px;
+}
+
+.orbit-password-form > p {
+  grid-column: 1 / -1;
+}
+
+/* Notifications */
+
+.orbit-settings .odoo-muted {
+  margin: 8px 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.orbit-settings .odoo-warning {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.orbit-settings-unsaved {
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+/* Repository details */
+
+.orbit-repository-paths {
+  margin-top: 5px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.orbit-repository-paths summary {
+  cursor: pointer;
+}
+
+.orbit-settings-tabs button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+
+@media (max-width: 800px) {
+  .orbit-settings-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

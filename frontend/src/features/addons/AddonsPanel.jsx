@@ -20,6 +20,7 @@ export default function AddonsPanel({ instanceId, version }) {
   };
 
   const [repositories, setRepositories] = useState([]);
+  const [search, setSearch] = useState('');
   const [form, setForm] = useState(defaults);
   const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -98,11 +99,34 @@ export default function AddonsPanel({ instanceId, version }) {
     }
   }
 
+  const filteredRepositories = repositories.filter((repo) =>
+    [repo.name, repo.url, repo.branch, repo.commit]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
+
   return (
-    <section className="orb-workspace">
+    <section
+      className={`orb-workspace orbit-addon-workspace ${opened || revision ? 'has-selection' : ''}`}
+    >
       <div className="orb-main">
         <div className="orb-toolbar">
-          <strong>Addons</strong>
+          <div className="orbit-backups-search">
+            <Search size={14} />
+
+            <input
+              type="search"
+              placeholder="Search repositories..."
+              aria-label="Search repositories"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+
+          <span className="orbit-directory-count">{filteredRepositories.length} repositories</span>
+
           <span className="orb-spacer" />
           <button
             className="orb-icon"
@@ -121,46 +145,72 @@ export default function AddonsPanel({ instanceId, version }) {
         {error && <div className="error">{error}</div>}
         {notice && <div className="srv-notice">{notice}</div>}
 
-        <div className="orb-table-wrap">
-          <table className="orb-table">
-            <thead>
-              <tr>
-                <th>Repository</th>
-                <th>Branch</th>
-                <th>Commit</th>
-                <th>Addons</th>
-                <th>Check</th>
+        <table className="orbit-runtime-table">
+          <thead>
+            <tr>
+              <th>Repository</th>
+              <th>Branch</th>
+              <th>Commit</th>
+              <th>Modules</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {filteredRepositories.map((repo) => (
+              <tr
+                key={repo.name}
+                className={revision?.name === repo.name ? 'orbit-directory-selected' : ''}
+              >
+                <td>
+                  <div className="orbit-repository-name">
+                    <div className="orbit-repository-icon">
+                      <GitBranch size={15} />
+                    </div>
+
+                    <div>
+                      <strong>{repo.name}</strong>
+                      <small>{repo.url}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td>{repo.branch}</td>
+
+                <td title={repo.commit}>
+                  <code>{repo.commit?.slice(0, 12) || '—'}</code>
+                </td>
+
+                <td>{repo.modules?.length || 0}</td>
+
+                <td>
+                  <button
+                    className="orbit-runtime-icon"
+                    type="button"
+                    title="Check branch revision"
+                    aria-label={`Check revision for ${repo.name}`}
+                    disabled={busy || !loaded}
+                    onClick={() => checkRevision(repo)}
+                  >
+                    <Search size={14} />
+                  </button>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {repositories.map((repo) => (
-                <tr key={repo.name}>
-                  <td title={repo.url}>{repo.name}</td>
-                  <td>{repo.branch}</td>
-                  <td title={repo.commit}>
-                    <code>{repo.commit?.slice(0, 12) || '—'}</code>
-                  </td>
-                  <td>{repo.modules?.length || 0}</td>
-                  <td>
-                    <button
-                      className="orb-icon"
-                      type="button"
-                      title="Check branch revision"
-                      aria-label={`Check revision for ${repo.name}`}
-                      disabled={busy || !loaded}
-                      onClick={() => checkRevision(repo)}
-                    >
-                      <Search size={14} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {loaded && !repositories.length && (
-            <p className="orb-empty">No repositories connected.</p>
-          )}
-        </div>
+            ))}
+
+            {!filteredRepositories.length && (
+              <tr>
+                <td colSpan={5} className="orbit-runtime-empty">
+                  {!loaded
+                    ? 'Loading repositories...'
+                    : search
+                      ? 'No matching repositories.'
+                      : 'No repositories connected.'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
         <AddonDeployment
           instanceId={instanceId}
           revision={revision}

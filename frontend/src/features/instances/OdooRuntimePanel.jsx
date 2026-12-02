@@ -1,5 +1,13 @@
-import React, { useEffect, useState } from "react";
-import { Download, ShieldCheck, X } from "lucide-react";
+import React, { useEffect, useState } from 'react';
+import {
+  Download,
+  ShieldCheck,
+  X,
+  RefreshCw,
+  Container,
+  CheckCircle2,
+  History,
+} from 'lucide-react';
 
 async function request(promise) {
   const result = await promise;
@@ -16,19 +24,17 @@ export default function OdooRuntimePanel({ serverId }) {
   const [catalogue, setCatalogue] = useState({
     versions: [],
     images: [],
-    operations: []
+    operations: [],
   });
 
-  const [version, setVersion] = useState("16.0");
+  const [version, setVersion] = useState('16.0');
   const [report, setReport] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [confirmation, setConfirmation] = useState("");
-  const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState('');
+  const [error, setError] = useState('');
 
   async function reloadCatalogue() {
-    const data = await request(
-      window.orbit.servers.runtimeCatalogue(serverId)
-    );
+    const data = await request(window.orbit.servers.runtimeCatalogue(serverId));
 
     setCatalogue(data);
   }
@@ -37,10 +43,10 @@ export default function OdooRuntimePanel({ serverId }) {
     let canceled = false;
 
     request(window.orbit.servers.runtimeCatalogue(serverId))
-      .then(data => {
+      .then((data) => {
         if (!canceled) setCatalogue(data);
       })
-      .catch(error => {
+      .catch((error) => {
         if (!canceled) setError(error.message);
       });
 
@@ -51,12 +57,10 @@ export default function OdooRuntimePanel({ serverId }) {
 
   async function check() {
     setBusy(true);
-    setError("");
+    setError('');
 
     try {
-      const result = await request(
-        window.orbit.servers.runtimeCheck(serverId)
-      );
+      const result = await request(window.orbit.servers.runtimeCheck(serverId));
 
       setReport(result);
 
@@ -76,19 +80,13 @@ export default function OdooRuntimePanel({ serverId }) {
     const action = confirmation;
 
     setBusy(true);
-    setError("");
+    setError('');
 
     try {
-      const result = await request(
-        window.orbit.servers.runtimeAction(
-          serverId,
-          action,
-          version
-        )
-      );
+      const result = await request(window.orbit.servers.runtimeAction(serverId, action, version));
 
       setReport(result);
-      setConfirmation("");
+      setConfirmation('');
 
       if (!result.success) {
         setError(result.error);
@@ -96,10 +94,7 @@ export default function OdooRuntimePanel({ serverId }) {
 
       await reloadCatalogue();
     } catch (error) {
-      setError(
-        error.message +
-        " Remote work may still be running. Check before retrying."
-      );
+      setError(error.message + ' Remote work may still be running. Check before retrying.');
     } finally {
       setBusy(false);
     }
@@ -108,179 +103,263 @@ export default function OdooRuntimePanel({ serverId }) {
   const info = report?.info;
 
   const eligible =
-    report?.success &&
-    info?.rootAccess &&
-    info?.osId === "ubuntu" &&
-    info?.osVersion === "22.04";
+    report?.success && info?.rootAccess && info?.osId === 'ubuntu' && info?.osVersion === '22.04';
 
-  const selectedImage = catalogue.images.find(
-    image => image.version === version
-  );
+  const dockerStatus = !info
+    ? 'Not checked'
+    : info.dockerReady
+      ? 'Ready'
+      : info.dockerInstalled
+        ? 'Unavailable'
+        : 'Not installed';
 
   return (
-    <section className="odoo-panel">
-      <div className="odoo-heading">
-        <div>
-          <h3>Odoo deployment</h3>
-          <p>
-            Prepare Docker and select an Odoo version.
-            Each instance will have independent storage and configuration.
-          </p>
-        </div>
-
-        <ShieldCheck size={24} />
-      </div>
-
+    <section className="orbit-runtime">
       {!confirmation && error && (
-        <div className="error" role="alert">{error}</div>
-      )}
-
-      <div className="srv-form-actions">
-        <button
-          className="secondary"
-          disabled={busy}
-          onClick={check}
-        >
-          {busy && !confirmation ? "Checking…" : "Check server"}
-        </button>
-
-        <button
-          className="primary"
-          disabled={busy || !eligible || info?.dockerReady}
-          onClick={() => setConfirmation("install")}
-        >
-          {info?.dockerReady ? "Docker ready" : "Set up Docker"}
-        </button>
-      </div>
-
-      {info && (
-        <dl className="odoo-details">
-          <dt>Operating system</dt>
-          <dd>{info.os}</dd>
-
-          <dt>Architecture</dt>
-          <dd>{info.architecture}</dd>
-
-          <dt>CPU cores</dt>
-          <dd>{info.cores}</dd>
-
-          <dt>RAM</dt>
-          <dd>{gb(info.memoryBytes)}</dd>
-
-          <dt>Free disk</dt>
-          <dd>{gb(info.diskFreeBytes)}</dd>
-
-          <dt>Docker</dt>
-          <dd>
-            {info.dockerReady
-              ? `Ready · ${info.dockerVersion}`
-              : info.dockerInstalled
-                ? "Installed, but daemon unavailable"
-                : "Not installed"}
-          </dd>
-        </dl>
-      )}
-
-      {info?.dockerError && (
-        <p className="odoo-warning">{info.dockerError}</p>
-      )}
-
-      <div className="runtime-version-row">
-        <label>
-          Odoo Community version
-          <select
-            value={version}
-            onChange={event => setVersion(event.target.value)}
-            disabled={busy}
-          >
-            {catalogue.versions.map(item => (
-              <option key={item} value={item}>
-                Odoo {item}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <button
-          className="secondary"
-          disabled={busy || !info?.dockerReady}
-          onClick={() => setConfirmation("image")}
-        >
-          <Download size={17} />
-          Download & verify
-        </button>
-      </div>
-
-      <p className="odoo-muted">
-        Downloads the official Community image.
-        Enterprise addons will be configured separately.
-        Downloading does not create or start an instance.
-      </p>
-
-      {selectedImage && (
-        <div className="runtime-image">
-          <strong>Odoo {selectedImage.version} image recorded</strong>
-
-          <span>
-            {selectedImage.architecture}
-            {" · "}
-            {gb(selectedImage.sizeBytes)}
-          </span>
-
-          <code>{selectedImage.digest}</code>
-
-          <small>
-            Verified {
-              new Date(
-                selectedImage.verifiedAt
-              ).toLocaleString()
-            }
-          </small>
+        <div className="error" role="alert">
+          {error}
         </div>
       )}
 
-      {report?.steps?.length > 0 && (
-        <div className="odoo-setup-results">
-          {report.steps.map(step => (
-            <div key={step}>
-              <ShieldCheck size={17} />
-              <span>{step}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Docker environment */}
 
-      {report?.logPath && (
-        <p className="odoo-muted">
-          Server-side log: {report.logPath}
+      <div className="orbit-runtime-card">
+        <div className="orbit-runtime-heading">
+          <div className="orbit-runtime-title">
+            <Container size={16} />
+            <h3>Docker environment</h3>
+          </div>
+
+          <div className="orbit-runtime-actions">
+            <span className="orbit-runtime-status">
+              <span className={`orbit-runtime-dot ${info?.dockerReady ? 'ready' : ''}`} />
+              {dockerStatus}
+            </span>
+
+            <button
+              type="button"
+              className="orbit-runtime-icon"
+              title="Check server"
+              aria-label="Check server"
+              disabled={busy}
+              onClick={check}
+            >
+              <RefreshCw size={15} className={busy && !confirmation ? 'animate-spin' : ''} />
+            </button>
+
+            <button
+              type="button"
+              className="orbit-runtime-button"
+              disabled={busy || !eligible || info?.dockerReady}
+              onClick={() => setConfirmation('install')}
+            >
+              <Container size={14} />
+              Set up Docker
+            </button>
+          </div>
+        </div>
+
+        {info ? (
+          <div className="orbit-runtime-properties">
+            <span>Operating system</span>
+            <strong>{info.os}</strong>
+
+            <span>Architecture</span>
+            <strong>{info.architecture}</strong>
+
+            <span>CPU cores</span>
+            <strong>{info.cores}</strong>
+
+            <span>RAM</span>
+            <strong>{gb(info.memoryBytes)}</strong>
+
+            <span>Free disk</span>
+            <strong>{gb(info.diskFreeBytes)}</strong>
+
+            <span>Docker version</span>
+            <strong>{info.dockerVersion || '—'}</strong>
+          </div>
+        ) : (
+          <p className="orbit-runtime-muted">
+            Check the server to retrieve Docker availability and system information.
+          </p>
+        )}
+
+        {info?.dockerError && <p className="odoo-warning">{info.dockerError}</p>}
+      </div>
+
+      {/* Odoo image selection */}
+
+      <div className="orbit-runtime-card">
+        <div className="orbit-runtime-heading">
+          <div className="orbit-runtime-title">
+            <Download size={16} />
+            <h3>Odoo images</h3>
+          </div>
+
+          <div className="orbit-runtime-actions">
+            <select
+              aria-label="Odoo Community version"
+              value={version}
+              onChange={(event) => setVersion(event.target.value)}
+              disabled={busy}
+            >
+              {catalogue.versions.map((item) => (
+                <option key={item} value={item}>
+                  Odoo {item}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              className="orbit-runtime-icon"
+              title="Download and verify image"
+              aria-label="Download and verify image"
+              disabled={busy || !info?.dockerReady || !catalogue.versions.includes(version)}
+              onClick={() => setConfirmation('image')}
+            >
+              <Download size={15} />
+            </button>
+          </div>
+        </div>
+
+        <p className="orbit-runtime-muted">
+          Official Odoo Community images. Downloading an image does not create or start an instance.
         </p>
-      )}
 
-      {catalogue.operations.length > 0 && (
-        <div className="runtime-history">
-          <h4>Recent setup operations</h4>
+        <div className="orbit-runtime-table-wrapper">
+          <table className="orbit-runtime-table">
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Architecture</th>
+                <th>Size</th>
+                <th>Verified</th>
+                <th>Status</th>
+              </tr>
+            </thead>
 
-          {catalogue.operations.map((operation, index) => (
-            <div key={index}>
-              <strong>
-                {operation.action === "image"
-                  ? `Download Odoo ${operation.version}`
-                  : "Docker setup"}
-              </strong>
+            <tbody>
+              {catalogue.images.map((image) => (
+                <tr key={image.version}>
+                  <td>
+                    <strong>Odoo {image.version}</strong>
+                    <small title={image.digest}>
+                      {image.digest ? `${image.digest.slice(0, 24)}...` : '—'}
+                    </small>
+                  </td>
 
-              <span>{operation.status}</span>
+                  <td>{image.architecture}</td>
+                  <td>{gb(image.sizeBytes)}</td>
 
-              <small>
-                {new Date(operation.createdAt).toLocaleString()}
-              </small>
+                  <td>{new Date(image.verifiedAt).toLocaleString()}</td>
 
-              {operation.status !== "completed" && (
-                <p>{operation.message}</p>
+                  <td>
+                    <span className="orbit-runtime-status">
+                      <span className="orbit-runtime-dot ready" />
+                      Verified
+                    </span>
+                  </td>
+                </tr>
+              ))}
+
+              {!catalogue.images.length && (
+                <tr>
+                  <td colSpan={5} className="orbit-runtime-empty">
+                    No verified images recorded.
+                  </td>
+                </tr>
               )}
-            </div>
-          ))}
+            </tbody>
+          </table>
         </div>
-      )}
+      </div>
+
+      {/* Operation history */}
+
+      <div className="orbit-runtime-card">
+        <div className="orbit-runtime-heading">
+          <div className="orbit-runtime-title">
+            <History size={16} />
+            <h3>Operation history</h3>
+          </div>
+
+          <span className="orbit-runtime-muted">{catalogue.operations.length} records</span>
+        </div>
+
+        <div className="orbit-runtime-table-wrapper">
+          <table className="orbit-runtime-table">
+            <thead>
+              <tr>
+                <th>Operation</th>
+                <th>Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {catalogue.operations.map((operation, index) => (
+                <tr key={index}>
+                  <td>
+                    <strong>
+                      {operation.action === 'image'
+                        ? `Download Odoo ${operation.version}`
+                        : 'Docker setup'}
+                    </strong>
+
+                    {operation.status !== 'completed' && <small>{operation.message}</small>}
+                  </td>
+
+                  <td>{new Date(operation.createdAt).toLocaleString()}</td>
+
+                  <td>
+                    <span className="orbit-runtime-status">
+                      <span
+                        className={`orbit-runtime-dot ${
+                          operation.status === 'completed'
+                            ? 'ready'
+                            : operation.status === 'failed'
+                              ? 'failed'
+                              : ''
+                        }`}
+                      />
+                      {operation.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+
+              {!catalogue.operations.length && (
+                <tr>
+                  <td colSpan={3} className="orbit-runtime-empty">
+                    No setup operations recorded.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {(report?.steps?.length > 0 || report?.logPath) && (
+          <details className="orbit-runtime-logs">
+            <summary>Latest operation details</summary>
+
+            {report?.steps?.map((step, index) => (
+              <div key={index} className="orbit-runtime-log-item">
+                <CheckCircle2 size={14} />
+                <span>{step}</span>
+              </div>
+            ))}
+
+            {report?.logPath && (
+              <p className="orbit-runtime-muted">Server-side log: {report.logPath}</p>
+            )}
+          </details>
+        )}
+      </div>
+
+      {/* Confirmation dialog */}
 
       {confirmation && (
         <div className="srv-backdrop">
@@ -292,59 +371,58 @@ export default function OdooRuntimePanel({ serverId }) {
           >
             <div className="srv-heading">
               <h2 id="runtime-confirm-title">
-                {confirmation === "install"
-                  ? "Set up Docker?"
-                  : `Download Odoo ${version}?`}
+                {confirmation === 'install' ? 'Set up Docker?' : `Download Odoo ${version}?`}
               </h2>
 
               <button
                 className="srv-icon-button"
                 disabled={busy}
                 aria-label="Close"
-                onClick={() => setConfirmation("")}
+                onClick={() => setConfirmation('')}
               >
-                <X size={20} />
+                <X size={16} />
               </button>
             </div>
 
-            <p className="odoo-muted">
-              {confirmation === "install"
-                ? "Orbit will install Docker if absent, then enable and start its service."
-                : "Orbit will download the official Odoo image to this VPS and record its exact digest."}
+            <p className="orbit-runtime-muted">
+              {confirmation === 'install'
+                ? 'Orbit will install Docker if absent, then enable and start its service.'
+                : 'Orbit will download the official Odoo image and record its exact digest.'}
             </p>
 
             <p className="odoo-warning">
-              {confirmation === "install"
-                ? "Docker changes host networking and firewall rules. Use this on your testing VPS."
-                : "This uses network bandwidth and disk space. Existing instances will not be updated."}
+              {confirmation === 'install'
+                ? 'Docker changes host networking and firewall rules. Use this on your testing VPS.'
+                : 'This uses network bandwidth and disk space. Existing instances will not be updated.'}
             </p>
 
             {busy && (
               <div className="srv-notice" role="status">
-                Working… this may take several minutes.
-                Keep Orbit open on this screen.
+                Working... this may take several minutes. Keep Orbit open on this screen.
               </div>
             )}
 
             {error && (
-              <div className="error" role="alert">{error}</div>
+              <div className="error" role="alert">
+                {error}
+              </div>
             )}
 
-            <div className="srv-form-actions">
+            <div className="orbit-runtime-dialog-actions">
               <button
-                className="secondary"
+                className="orbit-runtime-button"
                 disabled={busy}
-                onClick={() => setConfirmation("")}
+                onClick={() => setConfirmation('')}
               >
                 Cancel
               </button>
 
               <button
-                className="primary"
+                className="orbit-runtime-button primary-action"
                 disabled={busy}
                 onClick={performAction}
               >
-                {busy ? "Working…" : "Confirm"}
+                {busy ? 'Working...' : 'Confirm'}
               </button>
             </div>
           </section>

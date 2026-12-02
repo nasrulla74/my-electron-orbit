@@ -1,4 +1,4 @@
-import InvoiceImportPage from './features/invoices/InvoiceImportPage.jsx';
+import WorkflowsPage from './features/workflows/WorkflowsPage.jsx';
 import FamilyWorkspace from './features/family/FamilyWorkspace.jsx';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -20,7 +20,8 @@ import {
   Server,
 } from 'lucide-react';
 
-import './styles/styles.css';
+import { AppHeader } from '@/components/layout/app-header';
+
 import LibraryPage from './features/library/library.jsx';
 import PythonWorkspace from './features/python/PythonWorkspace.jsx';
 import ServersPage from './features/servers/ServersPage.jsx';
@@ -28,47 +29,16 @@ import ProfileSettings from './features/profile/ProfileSettings.jsx';
 import ChatPage from './features/chat/ChatPage.jsx';
 import ScheduledTasksPage from './features/tasks/ScheduledTasksPage.jsx';
 
+import { ThemeProvider } from '@/providers/theme-provider';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { AppSidebar } from '@/components/layout/app-sidebar';
+import OverviewPage from './features/overview/OverviewPage';
+import UiPreviewPage from './features/ui-preview/UiPreviewPage';
+
+import './styles/tailwind.css';
+import './styles/styles.css';
+import './styles/app-shell.css';
 import './styles/workspace-layout.css';
-
-const navigation = [
-  { name: 'Family Records', icon: House },
-  { name: 'Invoice import', icon: Library },
-  { name: 'Overview', icon: House },
-  { name: 'Chat', icon: MessageSquare },
-  { name: 'Channels & hashtags', icon: Hash },
-  { name: 'Library', icon: Library },
-  { name: 'Python workspace', icon: Code2 },
-  { name: 'Scheduled tasks', icon: CalendarClock },
-  { name: 'Chat history', icon: History },
-  { name: 'Servers', icon: Server },
-];
-
-const features = [
-  {
-    name: 'Chat',
-    title: 'Chat & connect',
-    description: 'Conversations with your favorite AI models.',
-    icon: MessageSquare,
-  },
-  {
-    name: 'Python workspace',
-    title: 'Build with Python',
-    description: 'Run code and explore your ideas.',
-    icon: Code2,
-  },
-  {
-    name: 'Library',
-    title: 'Keep it organized',
-    description: 'A personal home for your files and ideas.',
-    icon: Library,
-  },
-  {
-    name: 'Scheduled tasks',
-    title: 'Set it in motion',
-    description: 'Schedule work and automate your routine.',
-    icon: CalendarClock,
-  },
-];
 
 function AuthForm({ onAuthenticated }) {
   const [mode, setMode] = useState('login');
@@ -198,6 +168,14 @@ function App() {
   const [error, setError] = useState('');
   const [loggingOut, setLoggingOut] = useState(false);
 
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => localStorage.getItem('orbit-sidebar-collapsed') === 'true',
+  );
+
+  useEffect(() => {
+    localStorage.setItem('orbit-sidebar-collapsed', String(sidebarCollapsed));
+  }, [sidebarCollapsed]);
+
   useEffect(() => {
     async function restoreSession() {
       try {
@@ -310,87 +288,19 @@ function App() {
   }
 
   return (
-    <div className="app">
-      <aside className="sidebar">
-        <div className="brand">
-          <Orbit size={30} />
-          <strong>orbit</strong>
-          <span>DESKTOP</span>
-        </div>
-
-        <div className="workspace">
-          <div className="workspace-icon">O</div>
-          <div>
-            Personal workspace
-            <small>Local workspace</small>
-          </div>
-        </div>
-
-        <div className="nav-label">WORKSPACE</div>
-
-        <nav>
-          {navigation.map(({ name, icon: Icon }) => (
-            <button
-              key={name}
-              className={active === name ? 'nav-item active' : 'nav-item'}
-              onClick={() => setActive(name)}
-            >
-              <Icon size={18} />
-              <span>{name}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="local-status">
-            <span className="status-dot" />
-            Local-first. Yours by design.
-          </div>
-
-          <div className="profile">
-            <button
-              type="button"
-              className="profile-open"
-              title="Profile settings"
-              aria-label="Profile settings"
-              aria-current={active === 'Profile settings' ? 'page' : undefined}
-              onClick={() => setActive('Profile settings')}
-            >
-              <span className="avatar">{user ? user.name.slice(0, 2).toUpperCase() : 'O'}</span>
-
-              <span className="profile-text">
-                <strong>{user ? user.name : 'Your workspace'}</strong>
-                <small>{user ? user.email : 'Sign in to get started'}</small>
-              </span>
-
-              <Settings size={14} />
-            </button>
-            {user && (
-              <button
-                className="logout"
-                title="Log out"
-                aria-label="Log out"
-                onClick={logout}
-                disabled={loggingOut}
-              >
-                <LogOut size={18} />
-              </button>
-            )}
-          </div>
-        </div>
-      </aside>
+    <div className={`orbit-shell ${sidebarCollapsed ? 'is-collapsed' : ''}`}>
+      <AppSidebar
+        active={active}
+        onNavigate={setActive}
+        collapsed={sidebarCollapsed}
+        onToggle={() => setSidebarCollapsed((value) => !value)}
+        onLogout={logout}
+        loggingOut={loggingOut}
+        user={user}
+      />
 
       <main>
-        <header>
-          <div>
-            Workspace <span>/</span> {active}
-          </div>
-
-          <div className="device-status">
-            <span className="status-dot" />
-            On this device
-          </div>
-        </header>
+        <AppHeader active={active} onNavigate={setActive} user={user} />
 
         <div className="content">
           {error && (
@@ -404,10 +314,10 @@ function App() {
           ) : ['Profile settings', 'APIs & AI models'].includes(active) ? (
             <ProfileSettings key={user?.id || 'signed-out'} user={user} />
           ) : active === 'Family Records' ? (
-  <FamilyWorkspace key={user?.id || 'signed-out'} />
-) : active === 'Invoice import' ? (
-  <InvoiceImportPage key={user?.id || 'signed-out'} />
-) : active === 'Scheduled tasks' ? (
+            <FamilyWorkspace key={user?.id || 'signed-out'} />
+          ) : active === 'Workflows' ? (
+            <WorkflowsPage key={user?.id || 'signed-out'} />
+          ) : active === 'Scheduled tasks' ? (
             <ScheduledTasksPage key={user?.id || 'signed-out'} user={user} />
           ) : active === 'Servers' ? (
             <ServersPage />
@@ -415,90 +325,10 @@ function App() {
             <LibraryPage />
           ) : active === 'Python workspace' ? (
             <PythonWorkspace />
+          ) : active === 'UI Preview' ? (
+            <UiPreviewPage />
           ) : active === 'Overview' ? (
-            <>
-              <div className="main-grid">
-                <section className="hero">
-                  <div className="pill">
-                    <Sparkles size={14} />
-                    MADE FOR YOUR FLOW
-                  </div>
-
-                  <h2>
-                    One workspace.
-                    <br />
-                    Endless possibilities.
-                  </h2>
-
-                  <p>
-                    Your conversations, code, and ideas.
-                    <br />
-                    Connected in a space you can call your own.
-                  </p>
-
-                  <div className="hero-art">
-                    <Orbit size={135} strokeWidth={0.8} />
-                  </div>
-
-                  <div className="hero-footer">
-                    <ShieldCheck size={16} />
-                    Private by default. Local by design.
-                  </div>
-                </section>
-
-                {user ? (
-                  <section className="auth-card signed-in">
-                    <ShieldCheck size={38} />
-                    <div className="eyebrow">YOU’RE ALL SET</div>
-                    <h2>Your space is ready.</h2>
-                    <p>
-                      Signed in as <strong>{user.email}</strong>.
-                    </p>
-                    <p>
-                      Your session is saved. You can close Orbit and return to your account later.
-                    </p>
-                    <button className="secondary" onClick={logout} disabled={loggingOut}>
-                      {loggingOut ? 'Logging out…' : 'Log out'}
-                      <LogOut size={16} />
-                    </button>
-                  </section>
-                ) : (
-                  <AuthForm
-                    onAuthenticated={(account) => {
-                      setUser(account);
-                      setError('');
-                    }}
-                  />
-                )}
-              </div>
-
-              <section className="features">
-                <h2>A home for everything you do</h2>
-                <p>Your workspace is taking shape. Here’s what’s next.</p>
-
-                <div className="feature-grid">
-                  {features.map((feature) => {
-                    const Icon = feature.icon;
-
-                    return (
-                      <button
-                        key={feature.name}
-                        className="feature-card"
-                        onClick={() => setActive(feature.name)}
-                      >
-                        <div className="feature-top">
-                          <Icon size={23} />
-                          <span>Coming soon</span>
-                        </div>
-
-                        <h3>{feature.title}</h3>
-                        <p>{feature.description}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            </>
+            <OverviewPage user={user} onNavigate={setActive} />
           ) : (
             <section className="placeholder">
               <div className="pill">COMING SOON</div>
@@ -511,11 +341,6 @@ function App() {
             </section>
           )}
         </div>
-
-        <footer>
-          A calmer place to do your best work.
-          <span>Orbit v0.1.0</span>
-        </footer>
       </main>
     </div>
   );
@@ -523,6 +348,10 @@ function App() {
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    <ThemeProvider>
+      <TooltipProvider>
+        <App />
+      </TooltipProvider>
+    </ThemeProvider>
   </React.StrictMode>,
 );

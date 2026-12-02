@@ -11,6 +11,15 @@ import {
   Trash2,
   X,
   Check,
+  LayoutDashboard,
+  Terminal,
+  Settings2,
+  Puzzle,
+  Package,
+  Globe,
+  DatabaseBackup,
+  ArchiveRestore,
+  History,
 } from 'lucide-react';
 
 import InstanceSettingsPanel from '../settings/InstanceSettingsPanel.jsx';
@@ -130,6 +139,18 @@ export default function ContainerInstancePage({ instanceId, onBack }) {
     }
   }
 
+  const tabIcons = {
+    dashboard: LayoutDashboard,
+    logs: Terminal,
+    settings: Settings2,
+    addons: Puzzle,
+    modules: Package,
+    domain: Globe,
+    backups: DatabaseBackup,
+    restores: ArchiveRestore,
+    history: History,
+  };
+
   const tabs = archived
     ? ['dashboard', 'backups', 'restores', 'history']
     : [
@@ -145,17 +166,24 @@ export default function ContainerInstancePage({ instanceId, onBack }) {
       ];
 
   return (
-    <section className="orb-instance">
-      <button className="srv-back" onClick={onBack} disabled={busy || deleting}>
-        <ArrowLeft size={14} />
-        Back to instances
-      </button>
+    <section className="orb-instance orbit-runtime orbit-instance-page orbit-container-page">
+      <div className="orbit-instance-heading">
+        <div className="orbit-instance-heading-left">
+          <button
+            className="orbit-runtime-icon"
+            title="Back to instances"
+            aria-label="Back to instances"
+            onClick={onBack}
+            disabled={busy || deleting}
+          >
+            <ArrowLeft size={15} />
+          </button>
 
-      <div className="srv-heading">
-        <div>
-          <h2>{instance?.name || 'Odoo instance'}</h2>
+          <div>
+            <h2>{instance?.name || 'Odoo instance'}</h2>
 
-          <p>{instance ? `Odoo ${instance.version} · ${instance.serverName}` : 'Loading…'}</p>
+            <p>{instance ? `Odoo ${instance.version} · ${instance.serverName}` : 'Loading...'}</p>
+          </div>
         </div>
 
         <div className="orb-actions">
@@ -229,77 +257,129 @@ export default function ContainerInstancePage({ instanceId, onBack }) {
         </div>
       )}
 
-      <div className="odoo-tabs">
-        {tabs.map((name) => (
-          <button
-            key={name}
-            className={tab === name ? 'selected' : ''}
-            onClick={() => setTab(name)}
-          >
-            {name[0].toUpperCase() + name.slice(1)}
-          </button>
-        ))}
-      </div>
+      <nav className="orbit-instance-tabs" aria-label="Container instance sections">
+        {tabs.map((name) => {
+          const Icon = tabIcons[name];
+
+          return (
+            <button
+              key={name}
+              className={tab === name ? 'selected' : ''}
+              aria-pressed={tab === name}
+              onClick={() => setTab(name)}
+            >
+              <Icon size={15} />
+
+              {name === 'dashboard' ? 'Overview' : name[0].toUpperCase() + name.slice(1)}
+            </button>
+          );
+        })}
+      </nav>
 
       {data && tab === 'dashboard' && (
-        <div className="srv-panel">
-          <dl className="odoo-details">
-            <dt>Odoo</dt>
-            <dd>{live.application?.status || '—'}</dd>
+        <>
+          <div className="orbit-instance-metrics">
+            <div className="orbit-runtime-card">
+              <span>Odoo</span>
+              <strong>{live.application?.status || 'Unknown'}</strong>
+            </div>
 
-            <dt>PostgreSQL</dt>
-            <dd>{live.database?.status || '—'}</dd>
+            <div className="orbit-runtime-card">
+              <span>PostgreSQL</span>
+              <strong>{live.database?.status || 'Unknown'}</strong>
+            </div>
 
-            <dt>Login health</dt>
-            <dd>
-              {archived
-                ? 'Instance removed'
-                : live.health?.ok
-                  ? 'Healthy — HTTP 200'
-                  : 'Not responding'}
-            </dd>
+            <div className="orbit-runtime-card">
+              <span>Application health</span>
+              <strong>
+                {archived ? 'Removed' : live.health?.ok ? 'Healthy' : 'Not responding'}
+              </strong>
+            </div>
 
-            <dt>Local HTTP</dt>
-            <dd>{instance.httpPort ? `127.0.0.1:${instance.httpPort}` : '—'}</dd>
+            <div className="orbit-runtime-card">
+              <span>Odoo version</span>
+              <strong>{instance.version || '—'}</strong>
+            </div>
+          </div>
 
-            <dt>Administrator</dt>
-            <dd>{instance.adminLogin || '—'}</dd>
+          <div className="orbit-runtime-card">
+            <div className="orbit-runtime-heading">
+              <h3>Instance information</h3>
 
-            <dt>Started</dt>
-            <dd>{live.application?.startedAt || '—'}</dd>
+              <span className="orbit-runtime-status">
+                <span className={`orbit-runtime-dot ${running ? 'ready' : ''}`} />
 
-            <dt>Last exit code</dt>
-            <dd>{live.application?.exitCode ?? '—'}</dd>
+                {archived ? 'Archived' : running ? 'Running' : 'Stopped'}
+              </span>
+            </div>
 
-            <dt>Image digest</dt>
-            <dd>{instance.imageDigest || '—'}</dd>
-          </dl>
+            <div className="orbit-runtime-properties">
+              <span>Instance name</span>
+              <strong>{instance.name}</strong>
 
-          {live.application?.error && <div className="error">{live.application.error}</div>}
-        </div>
+              <span>Odoo version</span>
+              <strong>{instance.version || '—'}</strong>
+
+              <span>Local HTTP</span>
+              <strong>{instance.httpPort ? `127.0.0.1:${instance.httpPort}` : '—'}</strong>
+
+              <span>Administrator</span>
+              <strong>{instance.adminLogin || '—'}</strong>
+
+              <span>Started</span>
+              <strong>{live.application?.startedAt || '—'}</strong>
+
+              <span>Last exit code</span>
+              <strong>{live.application?.exitCode ?? '—'}</strong>
+
+              <span>Image digest</span>
+              <strong>{instance.imageDigest || '—'}</strong>
+            </div>
+
+            {live.application?.error && (
+              <div className="error" role="alert">
+                {live.application.error}
+              </div>
+            )}
+          </div>
+        </>
       )}
-
       {data && tab === 'logs' && !archived && (
-        <div className="srv-panel">
-          <div className="orb-actions">
-            <button className="orb-mini" onClick={() => setLogsType('odoo')}>
-              Odoo
-            </button>
+        <div className="orbit-runtime-card">
+          <div className="orbit-runtime-heading">
+            <div className="orbit-runtime-title">
+              <Terminal size={15} />
+              <h3>Container logs</h3>
+            </div>
 
-            <button className="orb-mini" onClick={() => setLogsType('postgres')}>
-              PostgreSQL
-            </button>
+            <div className="orbit-log-switch">
+              <button
+                className={logsType === 'odoo' ? 'selected' : ''}
+                onClick={() => setLogsType('odoo')}
+              >
+                Odoo
+              </button>
+
+              <button
+                className={logsType === 'postgres' ? 'selected' : ''}
+                onClick={() => setLogsType('postgres')}
+              >
+                PostgreSQL
+              </button>
+            </div>
           </div>
 
           {(logsType === 'odoo' ? live.logsError : live.databaseLogsError) && (
-            <div className="error">
+            <div className="error" role="alert">
               {logsType === 'odoo' ? live.logsError : live.databaseLogsError}
             </div>
           )}
 
-          <pre className="odoo-logs">
+          <pre className="orbit-instance-logs">
             {(logsType === 'odoo' ? live.logs : live.databaseLogs) || 'No log output.'}
           </pre>
+
+          <p className="orbit-runtime-muted">Automatically refreshed every 15 seconds.</p>
         </div>
       )}
 

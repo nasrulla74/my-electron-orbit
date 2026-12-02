@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Upload, RefreshCw, X } from 'lucide-react';
+import { Upload, RefreshCw, X, Search, Archive, Database } from 'lucide-react';
 import LocalBackupRestorePanel from './LocalBackupRestorePanel.jsx';
 import StandardBackupSourcePanel from './StandardBackupSourcePanel.jsx';
 import '../../styles/recovery-workspace.css';
@@ -18,6 +18,7 @@ const pending = (row) => ['uploading', 'verifying', 'queued', 'inspecting'].incl
 
 export default function LocalBackupImportPanel({ serverId }) {
   const [rows, setRows] = useState([]);
+  const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState('');
   const [progress, setProgress] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -160,7 +161,23 @@ export default function LocalBackupImportPanel({ serverId }) {
     }
   }
 
-  const selected = rows.find((row) => row.id === selectedId) || rows[0];
+  const selected = rows.find((row) => row.id === selectedId);
+
+  const filteredRows = rows.filter((row) => {
+    const query = search.trim().toLowerCase();
+
+    return [
+      row.fileName,
+      row.state,
+      row.inspection?.version,
+      row.inspection?.format,
+      row.inspection?.databaseFormat,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(query);
+  });
 
   const inspection = selected?.inspection;
 
@@ -168,10 +185,23 @@ export default function LocalBackupImportPanel({ serverId }) {
     busy && progress?.id && ['reserving', 'uploading', 'uploaded'].includes(progress.phase);
 
   return (
-    <section className="orb-workspace" style={{ marginTop: 16 }}>
+    <section className={`orb-workspace orbit-backups ${selected ? 'has-selection' : ''}`}>
       <div className="orb-main">
         <div className="orb-toolbar">
-          <strong>Local backups</strong>
+          <div className="orbit-backups-search">
+            <Search size={14} />
+
+            <input
+              type="search"
+              placeholder="Search backups..."
+              aria-label="Search backups"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+
+          <span className="orbit-backups-count">{filteredRows.length} records</span>
+
           <span className="orb-spacer" />
 
           <button
@@ -247,37 +277,92 @@ export default function LocalBackupImportPanel({ serverId }) {
         )}
 
         <div className="orb-table-wrap">
-          <table className="orb-table" style={{ fontSize: 11 }}>
+          <table className="orbit-runtime-table">
             <thead>
               <tr>
                 <th>Backup file</th>
+                <th>Version</th>
+                <th>Format</th>
                 <th>Size</th>
                 <th>Status</th>
               </tr>
             </thead>
 
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.id} onClick={() => setSelectedId(row.id)}>
+              {filteredRows.map((row) => (
+                <tr
+                  key={row.id}
+                  className={selectedId === row.id ? 'orbit-backup-selected' : ''}
+                  onClick={() => setSelectedId(row.id)}
+                >
                   <td>
-                    <button className="orb-link" onClick={() => setSelectedId(row.id)}>
-                      {row.fileName}
-                    </button>
-                    <small>{new Date(row.createdAt).toLocaleString()}</small>
+                    <div className="orbit-backup-file">
+                      <div className="orbit-backup-file-icon">
+                        <Archive size={16} />
+                      </div>
+
+                      <div className="orbit-backup-file-name">
+                        <button className="orbit-backup-link" onClick={() => setSelectedId(row.id)}>
+                          {row.fileName}
+                        </button>
+
+                        <small>{new Date(row.createdAt).toLocaleString()}</small>
+                      </div>
+                    </div>
                   </td>
+
+                  <td>{row.inspection?.version || '—'}</td>
+
+                  <td>
+                    {row.inspection?.format === 'orbit'
+                      ? 'Orbit'
+                      : row.inspection?.format === 'odoo'
+                        ? 'Odoo ZIP'
+                        : row.inspection?.format === 'odoo-candidate'
+                          ? 'Pending inspection'
+                          : '—'}
+                  </td>
+
                   <td>{size(row.sizeBytes)}</td>
-                  <td>{row.state}</td>
+
+                  <td>
+                    <span className="orbit-runtime-status">
+                      <span
+                        className={`orbit-runtime-dot ${
+                          row.state === 'ready'
+                            ? 'ready'
+                            : row.state === 'failed'
+                              ? 'failed'
+                              : pending(row)
+                                ? 'pending'
+                                : ''
+                        }`}
+                      />
+
+                      {row.state.replaceAll('-', ' ')}
+                    </span>
+                  </td>
                 </tr>
               ))}
+
+              {loaded && !filteredRows.length && (
+                <tr>
+                  <td colSpan={5} className="orbit-runtime-empty">
+                    {search ? 'No matching backups.' : 'No local backup imports yet.'}
+                  </td>
+                </tr>
+              )}
+
+              {!loaded && (
+                <tr>
+                  <td colSpan={5} className="orbit-runtime-empty">
+                    Loading backups...
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
-
-        {loaded && !rows.length && (
-          <p className="odoo-muted" style={{ padding: 12 }}>
-            No local backup imports yet.
-          </p>
-        )}
       </div>
 
       <aside className="orb-drawer">
