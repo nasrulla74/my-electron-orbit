@@ -11,6 +11,7 @@ import {
   CalendarClock,
   LayoutTemplate,
   Workflow,
+  Building2,
 } from 'lucide-react';
 
 export const navigationGroups = [
@@ -35,7 +36,10 @@ export const navigationGroups = [
   },
   {
     label: 'Business',
-    items: [{ name: 'Workflows', icon: Workflow }],
+    items: [
+      { name: 'Appeul Business', icon: Building2 },
+      { name: 'Workflows', icon: Workflow },
+    ],
   },
   {
     label: 'Infrastructure',

@@ -17,6 +17,7 @@ const { registerServers } = require('../servers/servers.cjs');
 const { registerAI } = require('../ai/ai-handlers.cjs');
 const { registerChat } = require('../ai/chat-handlers.cjs');
 const { registerTasks } = require('../tasks/task-handlers.cjs');
+const { registerBusiness } = require('../business/business-handlers.cjs');
 
 const isDevelopment = !app.isPackaged && process.argv.includes('--dev');
 
@@ -32,6 +33,7 @@ let chat = null;
 let tasks = null;
 let invoices = null;
 let familyRecords = null;
+let business = null;
 
 if (!app.requestSingleInstanceLock()) app.exit(0);
 
@@ -172,6 +174,13 @@ app.whenReady().then(() => {
     },
   });
 
+  business = registerBusiness({
+    app,
+    ipcMain,
+    auth,
+    isTrustedRequest,
+  });
+
   chat = registerChat({
     app,
     ipcMain,
@@ -263,6 +272,7 @@ app.on('will-quit', () => {
   auth?.close();
   chat?.close();
   invoices?.close();
+  business?.close();
   familyRecords?.close();
   tasks?.close();
   ai?.close();
