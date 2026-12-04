@@ -1,0 +1,70 @@
+appId: com.orbit.desktop
+
+# Keep this name to preserve the existing local data-folder name.
+productName: my-electron-orbit
+
+asar: true
+
+asarUnpack:
+  - '**/*.node'
+
+directories:
+  output: release
+
+files:
+  - 'dist/**/*'
+  - 'backend/**/*'
+  - 'package.json'
+  - '!**/__pycache__/**'
+  - '!**/*.pyc'
+  - '!**/*.sqlite*'
+  - '!**/*.db'
+  - '!**/.env*'
+  - '!**/*.pem'
+  - '!**/*.key'
+
+publish: null
+
+win:
+  executableName: Orbit
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: 'Orbit-${version}-windows-${arch}.${ext}'
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Orbit
+  deleteAppDataOnUninstall: false
+
+linux:
+  executableName: orbit
+  category: Utility
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  artifactName: 'Orbit-${version}-linux-${arch}.${ext}'
+
+deb:
+  maintainer: 'nasrulla74 <nasrulla74@users.noreply.github.com>'
+  depends:
+    - 'libgtk-3-0 | libgtk-3-0t64'
+    - libnss3
+    - libxss1
+    - libxtst6
+    - libatspi2.0-0
+    - libuuid1
+    - libgbm1
+    - libsecret-1-0
+    - libnotify4
+    - 'libasound2 | libasound2t64'

@@ -13,6 +13,7 @@ const { createInvoiceWorkflows } = require('../workflows/accounting-workflows.cj
 const { createWorkflowResolver } = require('../workflows/workflow-runner.cjs');
 const { createWorkflowExtraction } = require('../workflows/workflow-extraction.cjs');
 const { createWorkflowReview } = require('../workflows/workflow-review.cjs');
+const { resolveAccountingAdapter } = require('../accounting/accounting-adapter.cjs');
 
 function registerInvoices(
   { app, ipcMain, auth, safeStorage, isTrustedRequest, ai },
@@ -883,6 +884,132 @@ function registerInvoices(
       }
     });
   return {
+    async readAccountingTransaction(userId, connectionId, companyId, expectedRevision, input) {
+      current(userId);
+
+      const signal = AbortSignal.timeout(120000);
+
+      const { client, profile, check } = await api(userId, connectionId, signal);
+
+      if (profile.revision !== expectedRevision) {
+        throw new Error('Connection changed. Reauthorize this company.');
+      }
+
+      if (!client.allowed.includes(companyId)) {
+        throw new Error('Odoo company is not authorized.');
+      }
+
+      const adapter = resolveAccountingAdapter(client.version);
+
+      const transaction = await adapter.getTransaction(client, companyId, input);
+
+      check();
+
+      return {
+        ...transaction,
+        connection_revision: profile.revision,
+        retrieved_at: new Date().toISOString(),
+      };
+    },
+
+    async readAccountingTransactions(userId, connectionId, companyId, expectedRevision, input) {
+      current(userId);
+
+      const signal = AbortSignal.timeout(120000);
+
+      const { client, profile, check } = await api(userId, connectionId, signal);
+
+      if (profile.revision !== expectedRevision) {
+        throw new Error('Connection changed. Reauthorize this company.');
+      }
+
+      if (!client.allowed.includes(companyId)) {
+        throw new Error('Odoo company is not authorized.');
+      }
+
+      const adapter = resolveAccountingAdapter(client.version);
+
+      const result = await adapter.listTransactions(client, companyId, input);
+
+      check();
+
+      if (result.records.some((row) => row.company_id !== companyId)) {
+        throw new Error('Unexpected company records returned.');
+      }
+
+      return {
+        ...result,
+        company_id: companyId,
+        connection_revision: profile.revision,
+        retrieved_at: new Date().toISOString(),
+      };
+    },
+
+    async readAccountingCatalogue(userId, connectionId, companyId, expectedRevision) {
+      current(userId);
+
+      const signal = AbortSignal.timeout(120000);
+
+      const { client, profile, check } = await api(userId, connectionId, signal);
+
+      if (profile.revision !== expectedRevision) {
+        throw new Error('Connection changed. Reauthorize this company.');
+      }
+
+      if (!client.allowed.includes(companyId)) {
+        throw new Error('Odoo company is not authorized.');
+      }
+
+      const adapter = resolveAccountingAdapter(client.version);
+
+      const accounts = await adapter.listAccounts(client, companyId);
+
+      check();
+
+      const journals = await adapter.listJournals(client, companyId);
+
+      check();
+
+      return {
+        company_id: companyId,
+        connection_revision: profile.revision,
+        accounts,
+        journals,
+        retrieved_at: new Date().toISOString(),
+      };
+    },
+
+    async validateAgentCompany(userId, connectionId, companyId) {
+      current(userId);
+
+      const signal = AbortSignal.timeout(60000);
+
+      const { client, profile, check } = await api(userId, connectionId, signal);
+
+      if (!client.allowed.includes(companyId)) {
+        throw new Error('Odoo company is not authorized.');
+      }
+
+      const rows = await client.company(companyId)('res.company', 'read', [[companyId]], {
+        fields: ['name', 'currency_id'],
+      });
+
+      check();
+
+      const company = rows.find((row) => row.id === companyId);
+
+      if (!company) {
+        throw new Error('Company not found.');
+      }
+
+      return {
+        id: company.id,
+        name: company.name,
+        currency_id: company.currency_id,
+        connection_revision: profile.revision,
+        version: client.version,
+      };
+    },
     cancelAll() {
       for (const controller of active) controller.abort();
     },

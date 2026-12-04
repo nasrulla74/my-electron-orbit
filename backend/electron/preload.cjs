@@ -1,12 +1,41 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('orbit', {
+  accounting: {
+    getContext: (input) => ipcRenderer.invoke('accounting:getContext', input),
+    listTransactions: (input) => ipcRenderer.invoke('accounting:listTransactions', input),
+    getCatalogue: (input) => ipcRenderer.invoke('accounting:getCatalogue', input),
+    getTransaction: (input) => ipcRenderer.invoke('accounting:getTransaction', input),
+  },
+  agents: {
+    list: () => ipcRenderer.invoke('agents:list'),
+    get: (input) => ipcRenderer.invoke('agents:get', input),
+    activity: (input) => ipcRenderer.invoke('agents:activity', input),
+    saveConfig: (input) => ipcRenderer.invoke('agents:saveConfig', input),
+    listCompanies: (input) => ipcRenderer.invoke('agents:listCompanies', input),
+    assignCompany: (input) => ipcRenderer.invoke('agents:assignCompany', input),
+    revokeCompany: (input) => ipcRenderer.invoke('agents:revokeCompany', input),
+    listKnowledgeSources: () => ipcRenderer.invoke('agents:listKnowledgeSources'),
+    importKnowledgePdf: (input) => ipcRenderer.invoke('agents:importKnowledgePdf', input),
+    syncKnowledgeSource: (input) => ipcRenderer.invoke('agents:syncKnowledgeSource', input),
+    listKnowledgeSyncRuns: (input = {}) =>
+      ipcRenderer.invoke('agents:listKnowledgeSyncRuns', input),
+    listKnowledgeVersions: (input) => ipcRenderer.invoke('agents:listKnowledgeVersions', input),
+    extractKnowledgeVersion: (input) => ipcRenderer.invoke('agents:extractKnowledgeVersion', input),
+    getKnowledgePage: (input) => ipcRenderer.invoke('agents:getKnowledgePage', input),
+    searchKnowledge: (input) => ipcRenderer.invoke('agents:searchKnowledge', input),
+    reviewKnowledgeVersion: (input) => ipcRenderer.invoke('agents:reviewKnowledgeVersion', input),
+
+    listKnowledgeReviews: (input) => ipcRenderer.invoke('agents:listKnowledgeReviews', input),
+    updateKnowledgeEffectivePeriod: (input) =>
+      ipcRenderer.invoke('agents:updateKnowledgeEffectivePeriod', input),
+    supersedeKnowledgeVersion: (input) =>
+      ipcRenderer.invoke('agents:supersedeKnowledgeVersion', input),
+  },
+
   current: () => ipcRenderer.invoke('auth:current'),
-
   signup: (input) => ipcRenderer.invoke('auth:signup', input),
-
   login: (input) => ipcRenderer.invoke('auth:login', input),
-
   logout: () => ipcRenderer.invoke('auth:logout'),
 
   chat: {

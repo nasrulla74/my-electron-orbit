@@ -28,6 +28,8 @@ import ServersPage from './features/servers/ServersPage.jsx';
 import ProfileSettings from './features/profile/ProfileSettings.jsx';
 import ChatPage from './features/chat/ChatPage.jsx';
 import ScheduledTasksPage from './features/tasks/ScheduledTasksPage.jsx';
+import AgentsPage from './features/agents/AgentsPage.jsx';
+import AccountingPage from './features/accounting/AccountingPage.jsx';
 
 import { ThemeProvider } from '@/providers/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -315,6 +317,10 @@ function App() {
             <ProfileSettings key={user?.id || 'signed-out'} user={user} />
           ) : active === 'Family Records' ? (
             <FamilyWorkspace key={user?.id || 'signed-out'} />
+          ) : active === 'Agents' ? (
+            <AgentsPage key={user?.id || 'signed-out'} />
+          ) : active === 'Accounting' ? (
+            <AccountingPage key={user?.id || 'signed-out'} />
           ) : active === 'Workflows' ? (
             <WorkflowsPage key={user?.id || 'signed-out'} />
           ) : active === 'Scheduled tasks' ? (

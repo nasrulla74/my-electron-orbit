@@ -11,6 +11,8 @@ import {
   CalendarClock,
   LayoutTemplate,
   Workflow,
+  Bot,
+  Calculator,
 } from 'lucide-react';
 
 export const navigationGroups = [
@@ -26,6 +28,7 @@ export const navigationGroups = [
     items: [
       { name: 'Chat', icon: MessageSquare },
       { name: 'Chat history', icon: History },
+      { name: 'Agents', icon: Bot },
       { name: 'Channels & hashtags', icon: Hash },
     ],
   },
@@ -35,7 +38,10 @@ export const navigationGroups = [
   },
   {
     label: 'Business',
-    items: [{ name: 'Workflows', icon: Workflow }],
+    items: [
+      { name: 'Workflows', icon: Workflow },
+      { name: 'Accounting', icon: Calculator },
+    ],
   },
   {
     label: 'Infrastructure',

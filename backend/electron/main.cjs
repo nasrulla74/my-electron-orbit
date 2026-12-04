@@ -16,7 +16,9 @@ const { registerPython } = require('../core/python.cjs');
 const { registerServers } = require('../servers/servers.cjs');
 const { registerAI } = require('../ai/ai-handlers.cjs');
 const { registerChat } = require('../ai/chat-handlers.cjs');
+const { registerAgents } = require('../agents/agent-handlers.cjs');
 const { registerTasks } = require('../tasks/task-handlers.cjs');
+const { registerAccounting } = require('../accounting/accounting-handlers.cjs');
 
 const isDevelopment = !app.isPackaged && process.argv.includes('--dev');
 
@@ -32,6 +34,8 @@ let chat = null;
 let tasks = null;
 let invoices = null;
 let familyRecords = null;
+let agents = null;
+let accounting = null;
 
 if (!app.requestSingleInstanceLock()) app.exit(0);
 
@@ -190,6 +194,23 @@ app.whenReady().then(() => {
     isTrustedRequest,
   });
   invoices = registerInvoices({ app, ipcMain, auth, safeStorage, isTrustedRequest, ai });
+  agents = registerAgents({
+    app,
+    ipcMain,
+    auth,
+    isTrustedRequest,
+    invoices,
+    dialog,
+  });
+
+  accounting = registerAccounting({
+    app,
+    ipcMain,
+    auth,
+    invoices,
+    isTrustedRequest,
+  });
+
   if (process.platform === 'win32') app.setAppUserModelId('com.orbit.desktop');
   familyRecords = registerFamily({
     app,
@@ -260,6 +281,8 @@ app.on('before-quit', () => {
 app.on('will-quit', () => {
   servers?.close();
   library?.close();
+  accounting?.close();
+  agents?.close();
   auth?.close();
   chat?.close();
   invoices?.close();
