@@ -239,6 +239,95 @@ function initializeAccountingSchema(db) {
         company_id,
         customer_id
       );
+
+      CREATE TRIGGER IF NOT EXISTS prevent_posted_entry_insert
+BEFORE INSERT ON business_journal_entries
+WHEN NEW.status = 'posted'
+BEGIN
+  SELECT RAISE(ABORT, 'Create a draft journal entry first');
+END;
+
+CREATE TRIGGER IF NOT EXISTS validate_entry_before_posting
+BEFORE UPDATE OF status ON business_journal_entries
+WHEN NEW.status = 'posted' AND OLD.status = 'draft'
+BEGIN
+  SELECT CASE
+    WHEN (
+      SELECT COUNT(*)
+      FROM business_journal_lines
+      WHERE company_id = NEW.company_id
+      AND entry_id = NEW.id
+    ) < 2
+    THEN RAISE(ABORT, 'Journal entry requires at least two lines')
+  END;
+
+  SELECT CASE
+    WHEN (
+      SELECT COALESCE(SUM(debit_minor), 0)
+             - COALESCE(SUM(credit_minor), 0)
+      FROM business_journal_lines
+      WHERE company_id = NEW.company_id
+      AND entry_id = NEW.id
+    ) <> 0
+    THEN RAISE(ABORT, 'Journal entry is not balanced')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS protect_posted_entry_update
+BEFORE UPDATE ON business_journal_entries
+WHEN OLD.status = 'posted'
+BEGIN
+  SELECT RAISE(ABORT, 'Posted journal entries cannot be edited');
+END;
+
+CREATE TRIGGER IF NOT EXISTS protect_posted_entry_delete
+BEFORE DELETE ON business_journal_entries
+WHEN OLD.status = 'posted'
+BEGIN
+  SELECT RAISE(ABORT, 'Posted journal entries cannot be deleted');
+END;
+
+CREATE TRIGGER IF NOT EXISTS protect_posted_line_insert
+BEFORE INSERT ON business_journal_lines
+WHEN EXISTS (
+  SELECT 1
+  FROM business_journal_entries
+  WHERE company_id = NEW.company_id
+  AND id = NEW.entry_id
+  AND status = 'posted'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'Cannot add lines to a posted entry');
+END;
+
+CREATE TRIGGER IF NOT EXISTS protect_posted_line_update
+BEFORE UPDATE ON business_journal_lines
+WHEN EXISTS (
+  SELECT 1
+  FROM business_journal_entries
+  WHERE status = 'posted'
+  AND (
+    (company_id = OLD.company_id AND id = OLD.entry_id)
+    OR
+    (company_id = NEW.company_id AND id = NEW.entry_id)
+  )
+)
+BEGIN
+  SELECT RAISE(ABORT, 'Posted journal lines cannot be edited');
+END;
+
+CREATE TRIGGER IF NOT EXISTS protect_posted_line_delete
+BEFORE DELETE ON business_journal_lines
+WHEN EXISTS (
+  SELECT 1
+  FROM business_journal_entries
+  WHERE company_id = OLD.company_id
+  AND id = OLD.entry_id
+  AND status = 'posted'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'Posted journal lines cannot be deleted');
+END;
   `);
 }
 

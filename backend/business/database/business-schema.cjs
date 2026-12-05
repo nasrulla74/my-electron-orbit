@@ -5,6 +5,7 @@ const { initializeServiceSchema } = require('../services/service-schema.cjs');
 const { initializeSalesSchema } = require('../sales/sales-schema.cjs');
 const { initializeInvoiceSchema } = require('../invoices/invoice-schema.cjs');
 const { initializeAccountingSchema } = require('../accounting/accounting-schema.cjs');
+const { initializeInvoiceAccountingSchema } = require('../invoices/invoice-accounting-schema.cjs');
 
 function initializeBusinessSchema(db) {
   db.exec(`
@@ -50,6 +51,7 @@ function initializeBusinessSchema(db) {
   initializeSalesSchema(db);
   initializeInvoiceSchema(db);
   initializeAccountingSchema(db);
+  initializeInvoiceAccountingSchema(db);
 }
 
 module.exports = {
