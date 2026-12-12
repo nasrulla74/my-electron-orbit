@@ -1,6 +1,4 @@
 import {
-  UsersRound,
-  ReceiptText,
   Server,
   MessageSquare,
   Library,
@@ -19,11 +17,6 @@ interface OverviewPageProps {
 }
 
 const modules = [
-  {
-    name: 'Family Records',
-    description: 'Manage members, relationships and documents.',
-    icon: UsersRound,
-  },
   {
     name: 'Workflows',
     description: 'Configure and run document processing workflows.',

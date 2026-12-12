@@ -1,5 +1,4 @@
 import WorkflowsPage from './features/workflows/WorkflowsPage.jsx';
-import FamilyWorkspace from './features/family/FamilyWorkspace.jsx';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import BusinessWorkspace from './features/business/BusinessWorkspace.jsx';
@@ -36,7 +35,6 @@ import { ThemeProvider } from '@/providers/theme-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import OverviewPage from './features/overview/OverviewPage';
-import UiPreviewPage from './features/ui-preview/UiPreviewPage';
 
 import './styles/tailwind.css';
 import './styles/styles.css';
@@ -316,8 +314,6 @@ function App() {
             <ChatPage key={user?.id || 'signed-out'} user={user} />
           ) : ['Profile settings', 'APIs & AI models'].includes(active) ? (
             <ProfileSettings key={user?.id || 'signed-out'} user={user} />
-          ) : active === 'Family Records' ? (
-            <FamilyWorkspace key={user?.id || 'signed-out'} />
           ) : active === 'Agents' ? (
             <AgentsPage key={user?.id || 'signed-out'} />
           ) : active === 'Accounting' ? (
@@ -334,8 +330,6 @@ function App() {
             <LibraryPage />
           ) : active === 'Python workspace' ? (
             <PythonWorkspace />
-          ) : active === 'UI Preview' ? (
-            <UiPreviewPage />
           ) : active === 'Overview' ? (
             <OverviewPage user={user} onNavigate={setActive} />
           ) : (

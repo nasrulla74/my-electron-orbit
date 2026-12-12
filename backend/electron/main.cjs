@@ -1,10 +1,4 @@
 const { registerInvoices } = require('../invoices/invoices.cjs');
-const { registerFamily } = require('../family/family.cjs');
-const {
-  dialog: FamilyDocumentDialog,
-  Notification: FamilyDocumentNotification,
-} = require('electron');
-
 const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, clipboard } = require('electron');
 
 const path = require('node:path');
@@ -34,7 +28,6 @@ let ai = null;
 let chat = null;
 let tasks = null;
 let invoices = null;
-let familyRecords = null;
 let agents = null;
 let accounting = null;
 let business = null;
@@ -221,16 +214,6 @@ app.whenReady().then(() => {
   });
 
   if (process.platform === 'win32') app.setAppUserModelId('com.orbit.desktop');
-  familyRecords = registerFamily({
-    app,
-    ipcMain,
-    auth,
-    safeStorage,
-    isTrustedRequest,
-    dialog: FamilyDocumentDialog,
-    Notification: FamilyDocumentNotification,
-  });
-
   library = registerLibrary({
     app,
     ipcMain,
@@ -296,7 +279,6 @@ app.on('will-quit', () => {
   chat?.close();
   invoices?.close();
   business?.close();
-  familyRecords?.close();
   tasks?.close();
   ai?.close();
 });
