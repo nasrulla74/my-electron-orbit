@@ -16,6 +16,7 @@ export default function LocalBackupRestorePanel({ record }) {
   const [login, setLogin] = useState('admin');
   const [password, setPassword] = useState('');
   const [master, setMaster] = useState('');
+  const [restoreMode, setRestoreMode] = useState('neutralized');
   const [reviewed, setReviewed] = useState(false);
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
@@ -101,6 +102,7 @@ export default function LocalBackupRestorePanel({ record }) {
           adminLogin: login.trim(),
           adminPassword: password,
           masterPassword: master,
+          restoreMode,
           reviewed: true,
         }),
       );
@@ -112,6 +114,7 @@ export default function LocalBackupRestorePanel({ record }) {
           targetId: result.targetId,
           name: name.trim(),
           state: 'queued',
+          restoreMode,
           phase: 'Restore queued',
           error: '',
         },
@@ -178,6 +181,7 @@ export default function LocalBackupRestorePanel({ record }) {
           disabled={!loaded || active || Boolean(loadError)}
           onClick={() => {
             setOpen(true);
+            setRestoreMode('neutralized');
             setError('');
             setReviewed(false);
           }}
@@ -260,17 +264,25 @@ export default function LocalBackupRestorePanel({ record }) {
 
           <p className="odoo-muted">Master password: letters, numbers, or ! @ $ ^ * _ = + . -</p>
 
+          <label>
+            Restore mode
+            <select value={restoreMode} onChange={change(setRestoreMode)} disabled={active}>
+              <option value="neutralized">Neutralized for testing</option>
+              <option value="production">Production</option>
+            </select>
+          </label>
+
           <label style={{ display: 'flex', gap: 8 }}>
             <input
-              aria-label="Approve isolated restore"
               type="checkbox"
               style={{ width: 'auto' }}
               checked={reviewed}
               disabled={active}
               onChange={(event) => setReviewed(event.target.checked)}
             />
-            Create a separate isolated instance with scheduled jobs disabled and standard
-            integrations neutralized. Keep existing instances unchanged.
+            {restoreMode === 'production'
+              ? 'The source instance is off. I approve restoring live scheduled actions, email, and integrations from this backup.'
+              : 'Create an isolated test instance with scheduled jobs and standard integrations disabled.'}
           </label>
 
           <div className="orb-toolbar">
@@ -310,7 +322,7 @@ export default function LocalBackupRestorePanel({ record }) {
       {jobs.map((job, index) => (
         <details key={job.targetId} open={index === 0} style={{ marginTop: 10 }}>
           <summary>
-            {job.name || job.targetId} · {job.state}
+            {job.name || job.targetId} · {job.restoreMode === 'production' ? 'Production' : 'Neutralized'} · {job.state}
           </summary>
 
           <p>{job.phase}</p>
@@ -327,10 +339,12 @@ export default function LocalBackupRestorePanel({ record }) {
                 {job.checks?.administratorLoginVerified ? 'verified' : 'not recorded'}
               </p>
               <p>
-                Scheduled jobs: {job.checks?.scheduledJobsDisabled ? 'disabled' : 'not recorded'}
+                Scheduled jobs {job.checks?.scheduledJobsDisabled === true
+                  ? 'disabled'
+                  : job.checks?.scheduledJobsDisabled === false ? 'enabled in the database' : 'status unavailable'}
               </p>
-              <p>Database neutralized: {job.checks?.neutralized ? 'yes' : 'not recorded'}</p>
-              <p>Installed addons checked: {job.checks?.installedModules?.length ?? '—'}</p>
+              <p>Database neutralized {job.checks?.neutralized ? 'yes' : job.checks?.neutralized === false ? 'no' : 'status unavailable'}</p>
+              <p>Installed addons checked {job.checks?.installedModules ? Object.keys(job.checks.installedModules).length : '—'}</p>
 
               {job.checks?.recordCounts && (
                 <details>

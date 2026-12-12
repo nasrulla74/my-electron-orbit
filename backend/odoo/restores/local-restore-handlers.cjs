@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
+const { availableVersions } = require('../instances/odoo-runtime.cjs');
 const { buildCreateScript } = require('../instances/odoo-create.cjs');
 
 function registerLocalBackupRestores({
@@ -55,9 +56,15 @@ function registerLocalBackupRestores({
       server_id TEXT NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
       import_id TEXT NOT NULL REFERENCES odoo_backup_imports(id),
       target_id TEXT NOT NULL REFERENCES odoo_container_instances(id),
-      created_at TEXT NOT NULL
+      created_at TEXT NOT NULL,
+      restore_mode TEXT NOT NULL DEFAULT 'neutralized'
     );
   `);
+
+  const columns = db.prepare('PRAGMA table_info(odoo_import_restore_jobs)').all();
+  if (!columns.some((column) => column.name === 'restore_mode')) {
+    db.exec("ALTER TABLE odoo_import_restore_jobs ADD COLUMN restore_mode TEXT NOT NULL DEFAULT 'neutralized'");
+  }
 
   function ownedImport(userId, id) {
     if (typeof id !== 'string' || !idPattern.test(id)) {
@@ -197,10 +204,16 @@ function registerLocalBackupRestores({
 
     if (
       inspection.format !== 'orbit' ||
-      !['16.0', '17.0', '18.0', '19.0', '20.0'].includes(version)
+      !availableVersions.includes(version)
     ) {
       throw new Error('Select a verified Orbit backup from Odoo 16.0 through 20.0.');
     }
+
+    const restoreMode = input.restoreMode === undefined ? 'neutralized' : input.restoreMode;
+    if (!['neutralized', 'production'].includes(restoreMode)) {
+      throw new Error('Choose a valid restore mode.');
+    }
+
     const name = String(input.name || '').trim();
     const login = String(input.adminLogin || '').trim();
 
@@ -323,10 +336,10 @@ function registerLocalBackupRestores({
         db.prepare(
           `
           INSERT INTO odoo_import_restore_jobs
-            (id,user_id,server_id,import_id,target_id,created_at)
-          VALUES (?,?,?,?,?,?)
+            (id,user_id,server_id,import_id,target_id,created_at,restore_mode)
+          VALUES (?,?,?,?,?,?,?)
         `,
-        ).run(targetId, userId, row.server_id, row.id, targetId, now);
+        ).run(targetId, userId, row.server_id, row.id, targetId, now, restoreMode);
 
         db.exec('COMMIT');
       } catch (error) {
@@ -347,6 +360,7 @@ function registerLocalBackupRestores({
           adminLogin: login,
           adminPassword: input.adminPassword,
           provisionScript: encode(provision),
+          restoreMode,
         });
       } catch (error) {
         db.prepare(
@@ -385,18 +399,20 @@ function registerLocalBackupRestores({
 
     if (!jobs.length) return [];
 
-    const targets = new Set(jobs.map((job) => job.target_id));
+    const targets = new Map(jobs.map((job) => [job.target_id, job.restore_mode]));
 
     const reported = await remote(userId, row, {
       action: 'list',
       sourceId: row.id,
-      targets: [...targets],
+      targets: [...targets.keys()],
     });
 
     const result = [];
 
     for (const value of reported) {
-      if (!targets.has(value.targetId)) continue;
+      const restoreMode = targets.get(value.targetId);
+      if (!restoreMode) continue;
+      const neutralized = restoreMode === 'neutralized';
 
       const target = db
         .prepare(
@@ -422,10 +438,12 @@ function registerLocalBackupRestores({
         if (
           metadata &&
           (metadata.id !== target.id ||
-            metadata.neutralized !== true ||
-            metadata.isolatedRestore !== true)
+            metadata.version !== target.version ||
+            (metadata.restoreMode ?? 'neutralized') !== restoreMode ||
+            metadata.neutralized !== neutralized ||
+            metadata.isolatedRestore !== neutralized)
         ) {
-          throw new Error('Restored target identity or isolation verification failed.');
+          throw new Error('Restored target identity or restore mode verification failed.');
         }
 
         if (value.state === 'completed' && !metadata) {
@@ -450,7 +468,7 @@ function registerLocalBackupRestores({
         );
       }
 
-      result.push(value);
+      result.push({ ...value, restoreMode });
     }
 
     for (const job of jobs) {
@@ -468,6 +486,7 @@ function registerLocalBackupRestores({
           targetId: job.target_id,
           name: target?.name || job.target_id,
           state: 'unknown',
+          restoreMode: job.restore_mode,
           phase: 'Remote restore status is unavailable. Inspect before retrying.',
           error: '',
         });

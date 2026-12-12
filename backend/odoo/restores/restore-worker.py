@@ -548,6 +548,15 @@ def stop_failed_target(job):
 
     scrub(job)
 
+    manifest = (
+        Path("/opt/orbit/instances") / target / "manifest.json"
+    )
+    if data.get("restoreMode") == "production" and manifest.is_file():
+        metadata = json.loads(manifest.read_text())
+        if metadata.get("id") == target:
+            metadata["status"] = "failed"
+            write_json(manifest, metadata)
+
     if data.get("state") not in (
         "failed",
         "completed"
@@ -561,6 +570,15 @@ def stop_failed_target(job):
                 "before completion."
             )
         )
+
+
+def restore_mode(spec):
+    mode = spec.get("restoreMode", "neutralized")
+    if mode not in ("neutralized", "production"):
+        raise RuntimeError("Unsupported restore mode.")
+    if mode == "production" and spec.get("archiveSource") != "upload":
+        raise RuntimeError("Production restore requires an imported Orbit backup.")
+    return mode
 
 
 def worker(job):
@@ -598,6 +616,9 @@ def worker(job):
     locks = []
 
     try:
+        mode = restore_mode(spec)
+        neutralized = mode == "neutralized"
+
         archive_lock = open(
             "/run/lock/orbit-"
             + source_id.replace("-", "")[:16]
@@ -663,7 +684,7 @@ def worker(job):
             None
         )
 
-        if not proxy_binary:
+        if neutralized and not proxy_binary:
             raise RuntimeError(
                 "systemd-socket-proxyd is required "
                 "for isolated browser access."
@@ -804,9 +825,12 @@ def worker(job):
                 "Provisioned target identity mismatch."
             )
 
+        if not neutralized:
+            write_json(base / "manifest.json", {**metadata, "status": "restoring"})
+
         update(
             job,
-            phase="Isolating the restore target"
+            phase="Preparing the restore target"
         )
 
         networks = json.loads(
@@ -864,11 +888,12 @@ def worker(job):
             60
         )
 
-        execute(
-            job,
-            ["docker", "rm", application],
-            "Replace new target application container"
-        )
+        if neutralized:
+            execute(
+                job,
+                ["docker", "rm", application],
+                "Replace new target application container"
+            )
 
         parser = configparser.ConfigParser(
             interpolation=None
@@ -901,17 +926,21 @@ def worker(job):
 
         overrides = {
             "http_interface": "0.0.0.0",
-            "workers": "0",
-            "max_cron_threads": "0",
             "list_db": "False",
             "proxy_mode": "False",
-            "smtp_server": "127.0.0.1",
-            "smtp_port": "1",
-            "smtp_user": "",
-            "smtp_password": "",
-            "smtp_ssl": "False",
             "db_sslmode": "prefer"
         }
+
+        if neutralized:
+            overrides.update({
+                "workers": "0",
+                "max_cron_threads": "0",
+                "smtp_server": "127.0.0.1",
+                "smtp_port": "1",
+                "smtp_user": "",
+                "smtp_password": "",
+                "smtp_ssl": "False"
+            })
 
         for key, value in overrides.items():
             parser.set("options", key, value)
@@ -1064,7 +1093,8 @@ def worker(job):
                 stdin=dump
             )
 
-        neutralize = """
+        if neutralized:
+            neutralize = """
 DO $$ BEGIN
  UPDATE ir_cron SET active=false;
 
@@ -1101,50 +1131,50 @@ INSERT INTO ir_config_parameter(key,value)
 VALUES('web.base.url','http://127.0.0.1')
 ON CONFLICT(key)
 DO UPDATE SET value=EXCLUDED.value;
-"""
+    """
 
-        execute(
-            job,
-            [
-                "docker",
-                "exec",
-                "-i",
-                database,
-                "psql",
-                "-U",
-                "postgres",
-                "-d",
-                "odoo",
-                "-v",
-                "ON_ERROR_STOP=1"
-            ],
-            "Disable scheduled jobs and mail",
-            input_data=neutralize.encode()
-        )
+            execute(
+                job,
+                [
+                    "docker",
+                    "exec",
+                    "-i",
+                    database,
+                    "psql",
+                    "-U",
+                    "postgres",
+                    "-d",
+                    "odoo",
+                    "-v",
+                    "ON_ERROR_STOP=1"
+                ],
+                "Disable scheduled jobs and mail",
+                input_data=neutralize.encode()
+            )
 
-        execute(
-            job,
-            [
-                "docker",
-                "exec",
-                database,
-                "psql",
-                "-U",
-                "postgres",
-                "-d",
-                "odoo",
-                "-v",
-                "ON_ERROR_STOP=1",
-                "-c",
-                (
-                    "UPDATE ir_config_parameter "
-                    "SET value='"
-                    + target_id
-                    + "' WHERE key='database.uuid';"
-                )
-            ],
-            "Assign test database identity"
-        )
+            execute(
+                job,
+                [
+                    "docker",
+                    "exec",
+                    database,
+                    "psql",
+                    "-U",
+                    "postgres",
+                    "-d",
+                    "odoo",
+                    "-v",
+                    "ON_ERROR_STOP=1",
+                    "-c",
+                    (
+                        "UPDATE ir_config_parameter "
+                        "SET value='"
+                        + target_id
+                        + "' WHERE key='database.uuid';"
+                    )
+                ],
+                "Assign test database identity"
+            )
 
         update(
             job,
@@ -1255,6 +1285,12 @@ DO UPDATE SET value=EXCLUDED.value;
             "active": True
         })
 
+        neutralization_script = (
+            "from odoo.modules.neutralize import neutralize_database\n"
+            "neutralize_database(env.cr)\n"
+            "env.cr.execute('UPDATE ir_cron SET active=false WHERE active')\n"
+            if neutralized else ""
+        )
         admin_script = (
             "import json\n"
             "from odoo.modules.module import get_manifest\n"
@@ -1264,10 +1300,8 @@ DO UPDATE SET value=EXCLUDED.value;
             "if not get_manifest(module.name)]\n"
             "if missing: raise RuntimeError("
             "'Missing addon source: '+', '.join(missing))\n"
-            "from odoo.modules.neutralize "
-            "import neutralize_database\n"
-            "neutralize_database(env.cr)\n"
-            "values=json.loads("
+            + neutralization_script
+            + "values=json.loads("
             + repr(values)
             + ")\n"
             "env.ref('base.user_admin').write(values)\n"
@@ -1276,7 +1310,7 @@ DO UPDATE SET value=EXCLUDED.value;
 
         update(
             job,
-            phase="Preparing the test administrator"
+            phase="Preparing the restored administrator"
         )
 
         execute(
@@ -1324,7 +1358,7 @@ DO UPDATE SET value=EXCLUDED.value;
 
         write_json(
             check_directory / "expected.json",
-            {"modules": manifest.get("modules")}
+            {"modules": manifest.get("modules"), "restoreMode": mode}
         )
 
         execute(
@@ -1372,152 +1406,153 @@ DO UPDATE SET value=EXCLUDED.value;
                 )
             )
 
-        execute(
-            job,
-            [
-                "docker",
-                "create",
-                "--name",
-                application,
-                "--network",
-                prefix + "-network",
-                "--ip",
-                address,
-                "--restart",
-                "unless-stopped",
-                "--volume",
-                str(base / "odoo.conf")
-                + ":/etc/odoo/odoo.conf:ro",
-                "--volume",
-                prefix + "-data:/var/lib/odoo",
-                "--volume",
-                str(base / "extra-addons")
-                + ":/mnt/extra-addons:ro",
-                "--log-opt",
-                "max-size=10m",
-                "--log-opt",
-                "max-file=3",
-                "--entrypoint",
-                "odoo",
-                image,
-                "-c",
-                "/etc/odoo/odoo.conf"
-            ],
-            "Create isolated restored application"
-        )
-
-        update(
-            job,
-            phase="Starting isolated browser access"
-        )
-
-        reserved = []
-
-        try:
-            for key in (
-                "httpPort",
-                "websocketPort"
-            ):
-                preferred = metadata[key]
-
-                for port in (
-                    [preferred]
-                    + list(range(8069, 10000))
-                ):
-                    listener = socket.socket()
-
-                    try:
-                        listener.bind(
-                            ("127.0.0.1", port)
-                        )
-
-                        reserved.append(listener)
-                        metadata[key] = port
-                        break
-
-                    except OSError:
-                        listener.close()
-
-                else:
-                    raise RuntimeError(
-                        "No free private "
-                        "browser-access port."
-                    )
-
-        finally:
-            for listener in reserved:
-                listener.close()
-
-        access = [
-            (
-                prefix + "-http",
-                metadata["httpPort"],
-                8069
-            ),
-            (
-                prefix + "-ws",
-                metadata["websocketPort"],
-                8072
-            )
-        ]
-
-        for unit, port, remote_port in access:
-            service = (
-                "[Unit]\n"
-                "Requires=docker.service\n"
-                "After=docker.service\n"
-                "[Service]\n"
-                "ExecStart="
-                + proxy_binary
-                + " "
-                + address
-                + ":"
-                + str(remote_port)
-                + "\n"
-            )
-
-            listener = (
-                "[Unit]\n"
-                "Requires=docker.service\n"
-                "After=docker.service\n"
-                "[Socket]\n"
-                "ListenStream=127.0.0.1:"
-                + str(port)
-                + "\n"
-                "NoDelay=true\n"
-                "[Install]\n"
-                "WantedBy=sockets.target\n"
-            )
-
-            Path(
-                "/etc/systemd/system/"
-                + unit
-                + ".service"
-            ).write_text(service)
-
-            Path(
-                "/etc/systemd/system/"
-                + unit
-                + ".socket"
-            ).write_text(listener)
-
-        execute(
-            job,
-            ["systemctl", "daemon-reload"],
-            "Load private access sockets"
-        )
-
-        for unit in proxy_units(prefix):
+        if neutralized:
             execute(
                 job,
                 [
-                    "systemctl",
-                    "enable",
-                    "--now",
-                    unit + ".socket"
+                    "docker",
+                    "create",
+                    "--name",
+                    application,
+                    "--network",
+                    prefix + "-network",
+                    "--ip",
+                    address,
+                    "--restart",
+                    "unless-stopped",
+                    "--volume",
+                    str(base / "odoo.conf")
+                    + ":/etc/odoo/odoo.conf:ro",
+                    "--volume",
+                    prefix + "-data:/var/lib/odoo",
+                    "--volume",
+                    str(base / "extra-addons")
+                    + ":/mnt/extra-addons:ro",
+                    "--log-opt",
+                    "max-size=10m",
+                    "--log-opt",
+                    "max-file=3",
+                    "--entrypoint",
+                    "odoo",
+                    image,
+                    "-c",
+                    "/etc/odoo/odoo.conf"
                 ],
-                "Start private access socket"
+                "Create isolated restored application"
             )
+
+            update(
+                job,
+                phase="Starting isolated browser access"
+            )
+
+            reserved = []
+
+            try:
+                for key in (
+                    "httpPort",
+                    "websocketPort"
+                ):
+                    preferred = metadata[key]
+
+                    for port in (
+                        [preferred]
+                        + list(range(8069, 10000))
+                    ):
+                        listener = socket.socket()
+
+                        try:
+                            listener.bind(
+                                ("127.0.0.1", port)
+                            )
+
+                            reserved.append(listener)
+                            metadata[key] = port
+                            break
+
+                        except OSError:
+                            listener.close()
+
+                    else:
+                        raise RuntimeError(
+                            "No free private "
+                            "browser-access port."
+                        )
+
+            finally:
+                for listener in reserved:
+                    listener.close()
+
+            access = [
+                (
+                    prefix + "-http",
+                    metadata["httpPort"],
+                    8069
+                ),
+                (
+                    prefix + "-ws",
+                    metadata["websocketPort"],
+                    8072
+                )
+            ]
+
+            for unit, port, remote_port in access:
+                service = (
+                    "[Unit]\n"
+                    "Requires=docker.service\n"
+                    "After=docker.service\n"
+                    "[Service]\n"
+                    "ExecStart="
+                    + proxy_binary
+                    + " "
+                    + address
+                    + ":"
+                    + str(remote_port)
+                    + "\n"
+                )
+
+                listener = (
+                    "[Unit]\n"
+                    "Requires=docker.service\n"
+                    "After=docker.service\n"
+                    "[Socket]\n"
+                    "ListenStream=127.0.0.1:"
+                    + str(port)
+                    + "\n"
+                    "NoDelay=true\n"
+                    "[Install]\n"
+                    "WantedBy=sockets.target\n"
+                )
+
+                Path(
+                    "/etc/systemd/system/"
+                    + unit
+                    + ".service"
+                ).write_text(service)
+
+                Path(
+                    "/etc/systemd/system/"
+                    + unit
+                    + ".socket"
+                ).write_text(listener)
+
+            execute(
+                job,
+                ["systemctl", "daemon-reload"],
+                "Load private access sockets"
+            )
+
+            for unit in proxy_units(prefix):
+                execute(
+                    job,
+                    [
+                        "systemctl",
+                        "enable",
+                        "--now",
+                        unit + ".socket"
+                    ],
+                    "Start private access socket"
+                )
 
         execute(
             job,
@@ -1622,10 +1657,9 @@ DO UPDATE SET value=EXCLUDED.value;
         )
 
         metadata.update({
-            "isolatedRestore": True,
-            "neutralized": True,
-            "staticIP": address,
-            "proxySockets": proxy_units(prefix),
+            "restoreMode": mode,
+            "isolatedRestore": neutralized,
+            "neutralized": checks["neutralized"],
             "adminLogin": spec["adminLogin"],
             "restoreOf": {
                 "instanceId": source_id,
@@ -1635,7 +1669,12 @@ DO UPDATE SET value=EXCLUDED.value;
             "status": "ready"
         })
 
-        metadata.pop("accessNetwork", None)
+        if neutralized:
+            metadata.update({
+                "staticIP": address,
+                "proxySockets": proxy_units(prefix)
+            })
+            metadata.pop("accessNetwork", None)
 
         write_json(
             base / "manifest.json",
@@ -1763,6 +1802,7 @@ def api(payload):
             "restore action are required."
         )
 
+    mode = restore_mode(payload)
     target_id = uid(payload["targetId"])
     source_id = uid(payload["sourceId"])
 
@@ -1823,6 +1863,7 @@ def api(payload):
         "local"
     )
 
+    spec["restoreMode"] = mode
     write_json(
         job / "spec.json",
         spec
@@ -1836,6 +1877,7 @@ def api(payload):
             "backupId": spec["backupId"],
             "name": spec["name"],
             "state": "queued",
+            "restoreMode": mode,
             "phase": "Queued",
             "createdAt": time.time(),
             "error": "",

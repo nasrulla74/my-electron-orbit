@@ -29,6 +29,7 @@ try:
         Path("/restore-check/expected.json").read_text()
     )
 
+    should_neutralize = expected.get("restoreMode", "neutralized") == "neutralized"
     checked = 0
 
     try:
@@ -135,10 +136,9 @@ try:
                 "SELECT COUNT(*) FROM ir_cron WHERE active"
             )
 
-            if cursor.fetchone()[0]:
-                raise RuntimeError(
-                    "Scheduled jobs are still enabled."
-                )
+            scheduled_jobs_disabled = cursor.fetchone()[0] == 0
+            if should_neutralize and not scheduled_jobs_disabled:
+                raise RuntimeError("Scheduled jobs are still enabled.")
 
         with connection.cursor() as cursor:
             cursor.execute("""
@@ -212,14 +212,15 @@ try:
                 WHERE key = 'database.is_neutralized'
             """)
 
-            neutralized = cursor.fetchone()
+            flag = cursor.fetchone()
+            neutralized = bool(flag and flag[0] and flag[0].lower() in ("true", "1"))
 
-            if (
-                not neutralized
-                or neutralized[0].lower() not in ("true", "1")
-            ):
+            if should_neutralize and not neutralized:
+                raise RuntimeError("Odoo neutralization was not confirmed.")
+            if not should_neutralize and neutralized:
                 raise RuntimeError(
-                    "Odoo neutralization was not confirmed."
+                    "The backup was already neutralized. Choose a live database "
+                    "backup for production restore."
                 )
 
         result = {
@@ -229,8 +230,8 @@ try:
             "installedModules": installed,
             "moduleSnapshotMatched":
                 expected.get("modules") is not None,
-            "scheduledJobsDisabled": True,
-            "neutralized": True
+            "scheduledJobsDisabled": scheduled_jobs_disabled,
+            "neutralized": neutralized
         }
 
     finally:
