@@ -330,6 +330,9 @@ function registerInvoices(
       current(user);
       storage();
       const previous = input.id ? owned(user, input.id) : null;
+      const changed = 'This connection was updated. Reopen its settings and try again.';
+      if (previous && input.revision !== undefined && input.revision !== previous.revision)
+        throw new Error(changed);
       const profile = {
         origin: address(input.origin),
         database: text(input.database, 100),
@@ -352,18 +355,26 @@ function registerInvoices(
       if (!secret) throw new Error('Enter an Odoo password/API key.');
       await connect(profile, secret, signal, fetcher);
       current(user);
-      db.prepare(
-        'INSERT INTO invoice_connections VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,origin=excluded.origin,database_name=excluded.database_name,login=excluded.login,encrypted=excluded.encrypted,revision=excluded.revision',
-      ).run(
-        previous?.id || randomUUID(),
-        user,
+      const values = [
         profile.name,
         profile.origin,
         profile.database,
         profile.login,
         safeStorage.encryptString(secret).toString('base64'),
         randomUUID(),
-      );
+      ];
+
+      if (previous) {
+        const result = db.prepare(
+          `UPDATE invoice_connections
+           SET name=?,origin=?,database_name=?,login=?,encrypted=?,revision=?
+           WHERE id=? AND user_id=? AND revision=?`,
+        ).run(...values, previous.id, user, previous.revision);
+        if (!result.changes) throw new Error(changed);
+      } else {
+        db.prepare('INSERT INTO invoice_connections VALUES(?,?,?,?,?,?,?,?)')
+          .run(randomUUID(), user, ...values);
+      }
       return actions.connections(user);
     },
     async options(user, input, signal) {

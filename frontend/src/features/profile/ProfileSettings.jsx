@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Plug, UserRound } from 'lucide-react';
+import { Database, Plug, UserRound } from 'lucide-react';
 import AIModelsPage from '../ai/AIModelsPage.jsx';
+import OdooConnectionsSettings from './OdooConnectionsSettings.jsx';
 
 export default function ProfileSettings({ user }) {
   const [section, setSection] = useState('ai');
@@ -24,12 +25,23 @@ export default function ProfileSettings({ user }) {
             <Plug size={15} />
             APIs & AI models
           </button>
+
+          <button
+            type="button"
+            aria-pressed={section === 'odoo'}
+            onClick={() => setSection('odoo')}
+          >
+            <Database size={15} />
+            Odoo connections
+          </button>
         </nav>
       </aside>
 
       <div className="profile-settings-body">
         {section === 'ai' ? (
           <AIModelsPage key={user?.id || 'signed-out'} user={user} />
+        ) : section === 'odoo' ? (
+          <OdooConnectionsSettings />
         ) : (
           <section className="profile-account">
             <h2>Account</h2>
