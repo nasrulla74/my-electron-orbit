@@ -2,6 +2,7 @@ import WorkflowsPage from './features/workflows/WorkflowsPage.jsx';
 import FamilyWorkspace from './features/family/FamilyWorkspace.jsx';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import BusinessWorkspace from './features/business/BusinessWorkspace.jsx';
 
 import {
   Orbit,
@@ -321,6 +322,8 @@ function App() {
             <AgentsPage key={user?.id || 'signed-out'} />
           ) : active === 'Accounting' ? (
             <AccountingPage key={user?.id || 'signed-out'} />
+          ) : active === 'Appeul Business' ? (
+            <BusinessWorkspace key={user?.id || 'signed-out'} />
           ) : active === 'Workflows' ? (
             <WorkflowsPage key={user?.id || 'signed-out'} />
           ) : active === 'Scheduled tasks' ? (

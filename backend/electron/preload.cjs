@@ -38,6 +38,243 @@ contextBridge.exposeInMainWorld('orbit', {
   login: (input) => ipcRenderer.invoke('auth:login', input),
   logout: () => ipcRenderer.invoke('auth:logout'),
 
+  business: {
+    company: {
+      get: () => ipcRenderer.invoke('business:company:get'),
+
+      update: (input) => ipcRenderer.invoke('business:company:update', input),
+    },
+    contacts: {
+      list: (customerId) =>
+        ipcRenderer.invoke('business:contacts:list', {
+          customerId,
+        }),
+
+      get: (customerId, contactId) =>
+        ipcRenderer.invoke('business:contacts:get', {
+          customerId,
+          contactId,
+        }),
+
+      create: (customerId, input) =>
+        ipcRenderer.invoke('business:contacts:create', {
+          ...input,
+          customerId,
+        }),
+
+      update: (customerId, contactId, input) =>
+        ipcRenderer.invoke('business:contacts:update', {
+          ...input,
+          customerId,
+          contactId,
+        }),
+
+      setPrimary: (customerId, contactId) =>
+        ipcRenderer.invoke('business:contacts:set-primary', {
+          customerId,
+          contactId,
+        }),
+
+      remove: (customerId, contactId) =>
+        ipcRenderer.invoke('business:contacts:remove', {
+          customerId,
+          contactId,
+        }),
+    },
+    addresses: {
+      list: (customerId) =>
+        ipcRenderer.invoke('business:addresses:list', {
+          customerId,
+        }),
+
+      get: (customerId, addressId) =>
+        ipcRenderer.invoke('business:addresses:get', {
+          customerId,
+          addressId,
+        }),
+
+      create: (customerId, input) =>
+        ipcRenderer.invoke('business:addresses:create', {
+          ...input,
+          customerId,
+        }),
+
+      update: (customerId, addressId, input) =>
+        ipcRenderer.invoke('business:addresses:update', {
+          ...input,
+          customerId,
+          addressId,
+        }),
+
+      setDefault: (customerId, addressId) =>
+        ipcRenderer.invoke('business:addresses:set-default', {
+          customerId,
+          addressId,
+        }),
+
+      remove: (customerId, addressId) =>
+        ipcRenderer.invoke('business:addresses:remove', {
+          customerId,
+          addressId,
+        }),
+    },
+    documents: {
+      list: (customerId, input = {}) =>
+        ipcRenderer.invoke('business:documents:list', {
+          ...input,
+          customerId,
+        }),
+
+      get: (customerId, documentId) =>
+        ipcRenderer.invoke('business:documents:get', {
+          customerId,
+          documentId,
+        }),
+
+      create: (customerId, input) =>
+        ipcRenderer.invoke('business:documents:create', {
+          ...input,
+          customerId,
+        }),
+
+      update: (customerId, documentId, input) =>
+        ipcRenderer.invoke('business:documents:update', {
+          ...input,
+          customerId,
+          documentId,
+        }),
+
+      archive: (customerId, documentId) =>
+        ipcRenderer.invoke('business:documents:archive', {
+          customerId,
+          documentId,
+        }),
+
+      restore: (customerId, documentId) =>
+        ipcRenderer.invoke('business:documents:restore', {
+          customerId,
+          documentId,
+        }),
+
+      versions: (customerId, documentId) =>
+        ipcRenderer.invoke('business:documents:versions', {
+          customerId,
+          documentId,
+        }),
+
+      upload: (customerId, documentId, input = {}) =>
+        ipcRenderer.invoke('business:documents:upload', {
+          ...input,
+          customerId,
+          documentId,
+        }),
+
+      preview: (customerId, documentId, versionId) =>
+        ipcRenderer.invoke('business:documents:preview', {
+          customerId,
+          documentId,
+          versionId,
+        }),
+
+      download: (customerId, documentId, versionId) =>
+        ipcRenderer.invoke('business:documents:download', {
+          customerId,
+          documentId,
+          versionId,
+        }),
+    },
+    serviceCategories: {
+      list: (input = {}) => ipcRenderer.invoke('business:service-categories:list', input),
+
+      get: (id) => ipcRenderer.invoke('business:service-categories:get', { id }),
+
+      create: (input) => ipcRenderer.invoke('business:service-categories:create', input),
+
+      update: (id, input) =>
+        ipcRenderer.invoke('business:service-categories:update', { ...input, id }),
+
+      changeStatus: (id, status) =>
+        ipcRenderer.invoke('business:service-categories:change-status', { id, status }),
+    },
+    services: {
+      list: (input = {}) => ipcRenderer.invoke('business:services:list', input),
+
+      get: (id) => ipcRenderer.invoke('business:services:get', { id }),
+
+      create: (input) => ipcRenderer.invoke('business:services:create', input),
+
+      update: (id, input) => ipcRenderer.invoke('business:services:update', { ...input, id }),
+
+      changeStatus: (id, status) =>
+        ipcRenderer.invoke('business:services:change-status', { id, status }),
+
+      prices: (id) => ipcRenderer.invoke('business:services:prices', { id }),
+
+      setPrice: (id, currency, salePriceMinor) =>
+        ipcRenderer.invoke('business:services:set-price', {
+          id,
+          currency,
+          sale_price_minor: salePriceMinor,
+        }),
+    },
+    customers: {
+      list: (input = {}) => ipcRenderer.invoke('business:customers:list', input),
+
+      get: (id) => ipcRenderer.invoke('business:customers:get', { id }),
+
+      create: (input) => ipcRenderer.invoke('business:customers:create', input),
+
+      update: (id, input) =>
+        ipcRenderer.invoke('business:customers:update', {
+          ...input,
+          id,
+        }),
+
+      archive: (id) => ipcRenderer.invoke('business:customers:archive', { id }),
+
+      restore: (id) => ipcRenderer.invoke('business:customers:restore', { id }),
+
+      changeStatus: (id, status) =>
+        ipcRenderer.invoke('business:customers:change-status', {
+          id,
+          status,
+        }),
+    },
+    sales: {
+      list: (input = {}) => ipcRenderer.invoke('business:sales:list', input),
+
+      get: (id) => ipcRenderer.invoke('business:sales:get', { id }),
+
+      create: (input) => ipcRenderer.invoke('business:sales:create', input),
+
+      update: (id, input) => ipcRenderer.invoke('business:sales:update', { ...input, id }),
+
+      markSent: (id) => ipcRenderer.invoke('business:sales:mark-sent', { id }),
+
+      confirm: (id) => ipcRenderer.invoke('business:sales:confirm', { id }),
+
+      cancel: (id) => ipcRenderer.invoke('business:sales:cancel', { id }),
+
+      calculate: (lines) => ipcRenderer.invoke('business:sales:calculate', { lines }),
+    },
+    invoices: {
+      list: (input = {}) => ipcRenderer.invoke('business:invoices:list', input),
+
+      get: (id) => ipcRenderer.invoke('business:invoices:get', { id }),
+
+      create: (input) => ipcRenderer.invoke('business:invoices:create', input),
+
+      update: (id, input) => ipcRenderer.invoke('business:invoices:update', { ...input, id }),
+
+      cancel: (id) => ipcRenderer.invoke('business:invoices:cancel', { id }),
+
+      fromSale: (orderId, input = {}) =>
+        ipcRenderer.invoke('business:invoices:from-sale', { ...input, orderId }),
+
+      calculate: (lines) => ipcRenderer.invoke('business:invoices:calculate', { lines }),
+    },
+  },
+
   chat: {
     list: () => ipcRenderer.invoke('chat:list'),
 
