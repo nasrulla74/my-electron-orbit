@@ -177,7 +177,7 @@ except Exception as error:
       value.state === 'ready' &&
       (!row.sha256 ||
         value.sha256 !== row.sha256 ||
-        value.inspection?.version !== '16.0' ||
+        !['16.0', '17.0', '18.0', '19.0', '20.0'].includes(value.inspection?.version) ||
         !['orbit', 'odoo'].includes(value.inspection?.format))
     ) {
       throw new Error('The upload has not passed checksum and format verification.');

@@ -300,9 +300,11 @@ def inspect_backup_contents(
                 "This is not a supported Odoo database-manager ZIP."
             )
 
-    if version != "16.0":
+    if not isinstance(version, str) or version not in (
+        "16.0", "17.0", "18.0", "19.0", "20.0"
+    ):
         raise RuntimeError(
-            "This first local restore supports Odoo 16 backups only."
+            "Local backup upload supports Odoo 16.0 through 20.0."
         )
 
     row = entries.get(dump)

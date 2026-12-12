@@ -240,7 +240,7 @@ export default function LocalBackupImportPanel({ serverId }) {
         </div>
 
         <p className="odoo-muted" style={{ padding: '0 12px', fontSize: 11 }}>
-          Orbit ZIP / tar.gz and standard Odoo ZIP. Odoo 16 only; maximum upload 20 GiB. Uploading
+          Orbit ZIP / tar.gz and standard Odoo ZIP. Odoo 16–20; maximum upload 20 GiB. Uploading
           does not create an instance.
         </p>
 
@@ -383,8 +383,9 @@ export default function LocalBackupImportPanel({ serverId }) {
 
               {selected.state === 'ready' && (
                 <p className="srv-notice">
-                  Upload checksum and archive inspection passed. Review restore history below before
-                  creating an instance.
+                  {inspection?.format === 'orbit'
+                    ? 'Upload verified. Use Restore as new instance below to create a separate Odoo instance.'
+                    : 'Upload verified. Standard Odoo ZIPs require separate restore preparation.'}
                 </p>
               )}
 

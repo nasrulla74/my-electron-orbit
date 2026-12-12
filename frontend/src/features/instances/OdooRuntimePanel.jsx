@@ -103,7 +103,10 @@ export default function OdooRuntimePanel({ serverId }) {
   const info = report?.info;
 
   const eligible =
-    report?.success && info?.rootAccess && info?.osId === 'ubuntu' && info?.osVersion === '22.04';
+    report?.success &&
+    info?.rootAccess &&
+    info?.osId === 'ubuntu' &&
+    ['22.04', '24.04'].includes(info?.osVersion);
 
   const dockerStatus = !info
     ? 'Not checked'

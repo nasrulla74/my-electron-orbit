@@ -1073,9 +1073,26 @@ DO $$ BEGIN
  END IF;
 
  IF to_regclass('public.payment_provider') IS NOT NULL THEN
-   UPDATE payment_provider SET state='disabled';
+   IF EXISTS (
+     SELECT 1 FROM information_schema.columns
+     WHERE table_schema = 'public'
+       AND table_name = 'payment_provider'
+       AND column_name = 'state'
+   ) THEN
+     UPDATE public.payment_provider SET state = 'disabled';
+   ELSIF (
+     SELECT count(*) FROM information_schema.columns
+     WHERE table_schema = 'public'
+       AND table_name = 'payment_provider'
+       AND column_name IN ('active', 'is_live')
+       AND data_type = 'boolean'
+   ) = 2 THEN
+     UPDATE public.payment_provider SET active = false, is_live = false;
+   ELSE
+     RAISE EXCEPTION 'Unsupported payment_provider schema during restore';
+   END IF;
  END IF;
-END $$;
+ END $$;
 
 DELETE FROM ir_config_parameter
 WHERE key='web.base.url.freeze';

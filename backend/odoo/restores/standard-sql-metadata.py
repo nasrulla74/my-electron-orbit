@@ -129,16 +129,19 @@ def read_standard_sql_modules(archive):
         )
 
     base = modules.get('base', '')
-    if not re.fullmatch(r'16\.0(?:\.[A-Za-z0-9_+\-]+)*', base):
+    match = re.fullmatch(r'(1[6-9]\.0|20\.0)(?:\.[A-Za-z0-9_+\-]+)*', base)
+    if not match:
         raise MetadataInspectionRequired(
-            'Installed base version does not confirm Odoo 16.0.'
+            'Installed base version does not confirm Odoo 16.0 through 20.0.'
         )
 
     return {
-        'version': '16.0',
+        'version': match.group(1),
         'modules': dict(sorted(modules.items())),
         'metadataSource': 'pg-dump-copy',
     }
+
+
 
 
 if __name__ == '__main__':

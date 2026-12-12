@@ -25,7 +25,7 @@ export default function LocalBackupRestorePanel({ record }) {
   const capable =
     record.state === 'ready' &&
     record.inspection?.format === 'orbit' &&
-    record.inspection?.version === '16.0';
+    ['16.0', '17.0', '18.0', '19.0', '20.0'].includes(record.inspection?.version);
 
   useEffect(() => {
     mounted.current = true;
@@ -138,8 +138,8 @@ export default function LocalBackupRestorePanel({ record }) {
   if (!capable) {
     return (
       <p className="odoo-muted">
-        Instance creation is currently connected for verified Orbit Odoo 16 archives. Standard Odoo
-        ZIP preparation follows separately.
+        Creating a new instance requires a verified Orbit backup from Odoo 16.0 through 20.0.
+        Standard Odoo ZIPs use a separate preparation flow.
       </p>
     );
   }

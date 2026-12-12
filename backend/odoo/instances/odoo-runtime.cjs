@@ -142,12 +142,9 @@ try:
                 "Runtime setup currently requires an SSH connection as root."
             )
 
-        if (
-            info["osId"] != "ubuntu"
-            or info["osVersion"] != "22.04"
-        ):
+        if info["osId"] != "ubuntu" or info["osVersion"] not in ("22.04", "24.04"):
             raise RuntimeError(
-                "This setup implementation supports Ubuntu 22.04."
+                "This setup supports Ubuntu 22.04 and 24.04 LTS."
             )
 
         acquire_lock()

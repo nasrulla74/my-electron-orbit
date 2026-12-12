@@ -193,13 +193,14 @@ function registerLocalBackupRestores({
 
     const inspection = JSON.parse(row.inspection_json || '{}');
 
-    if (inspection.format !== 'orbit' || inspection.version !== '16.0') {
-      throw new Error(
-        'This restore path currently accepts Orbit Odoo 16 archives. ' +
-          'Standard ZIP preparation is separate.',
-      );
-    }
+    const { version, imageDigest } = inspection;
 
+    if (
+      inspection.format !== 'orbit' ||
+      !['16.0', '17.0', '18.0', '19.0', '20.0'].includes(version)
+    ) {
+      throw new Error('Select a verified Orbit backup from Odoo 16.0 through 20.0.');
+    }
     const name = String(input.name || '').trim();
     const login = String(input.adminLogin || '').trim();
 
@@ -277,7 +278,8 @@ function registerLocalBackupRestores({
       });
 
       if (
-        information.version !== '16.0' ||
+        information.version !== version ||
+        information.digest !== imageDigest ||
         information.sha256 !== row.sha256 ||
         !/^(?:docker.io\/library\/)?odoo@sha256:[a-f0-9]{64}$/.test(information.digest || '')
       ) {
@@ -297,7 +299,7 @@ function registerLocalBackupRestores({
       const provision = buildCreateScript({
         id: targetId,
         name,
-        version: '16.0',
+        version,
         digest: information.digest,
         postgresDigest: information.postgresDigest,
         adminLogin: login,
@@ -316,7 +318,7 @@ function registerLocalBackupRestores({
              status,created_at,updated_at)
           VALUES (?,?,?,?,?,?,'restoring',?,?)
         `,
-        ).run(targetId, userId, row.server_id, name, '16.0', information.digest, now, now);
+        ).run(targetId, userId, row.server_id, name, version, information.digest, now, now);
 
         db.prepare(
           `
